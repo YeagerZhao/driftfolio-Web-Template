@@ -6,8 +6,8 @@ Publish a bilingual personal site with writing, projects, a monthly gallery and 
 
 ![Coastline](docs/media/coast.png)
 
-- [Deploy a demo without credentials](https://vercel.com/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter)
-- [Deploy with your own Notion copy](https://vercel.com/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter%2Fblob%2Fmain%2Fdocs%2Fdeployment.md)
+- [Deploy a demo without credentials](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter)
+- [Deploy with your own Notion copy](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter%2Fblob%2Fmain%2Fdocs%2Fdeployment.md)
 
 ## Connect Notion
 

@@ -20,7 +20,7 @@ test("template guide is self-contained, deployable and valid for one block appen
     }
   }
   const guide = JSON.stringify(blocks);
-  for (const key of ["Content", "Journey", "JourneyPhoto", "About", "how-it-works", "connect-notion", "publish-content", "make-it-yours", "deploy-and-maintain", "data source ID", "NOTION_CMS_PARENT_PAGE_ID", "MIT", "https://vercel.com/clone?", "Published", "S/M/L"]) assert.ok(guide.includes(key), key);
+  for (const key of ["Content", "Journey", "JourneyPhoto", "About", "how-it-works", "connect-notion", "publish-content", "make-it-yours", "deploy-and-maintain", "data source ID", "NOTION_CMS_PARENT_PAGE_ID", "MIT", "https://vercel.com/new/clone?", "Published", "S/M/L"]) assert.ok(guide.includes(key), key);
   assert.match(guide, /不会把 Notion 页面本身变成公开页面/);
   assert.equal(blocks.at(-1).paragraph.rich_text[0].text.link.url, "https://github.com/example/notion-site-starter");
 });

@@ -31,7 +31,7 @@ export function buildTemplateGuide({ repoUrl, templateVersion = "0.1.0" } = {}) 
     step("点击右上角「复制」，将本页和四个实体库一起复制到你的私有工作区。打开副本，复制副本父页链接。"),
     step("创建只读 Notion 内部连接，在副本的「••• → 连接」中添加该连接。只在 Vercel 的环境变量里填写密钥。"),
     step("在 Vercel 填入连接密钥 NOTION_API_KEY 与副本链接 NOTION_CMS_PARENT_PAGE_ID，保留 CONTENT_SOURCE=notion。构建会自动校验四个库与相册关联。"),
-    repoUrl ? {object:"block",type:"numbered_list_item",numbered_list_item:{rich_text:rich("使用我的副本部署到 Vercel / Deploy with my Notion copy", "https://vercel.com/clone?repository-url=" + encodeURIComponent(repoUrl) + "&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=" + encodeURIComponent(repoUrl + "/blob/main/docs/deployment.md"))}} : step("连接自己的 Vercel 项目，使用 npm run build 构建。"),
+    repoUrl ? {object:"block",type:"numbered_list_item",numbered_list_item:{rich_text:rich("使用我的副本部署到 Vercel / Deploy with my Notion copy", "https://vercel.com/new/clone?repository-url=" + encodeURIComponent(repoUrl) + "&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=" + encodeURIComponent(repoUrl + "/blob/main/docs/deployment.md"))}} : step("连接自己的 Vercel 项目，使用 npm run build 构建。"),
     step("日常直接在 Notion 编辑即可；Markdown CLI、Codex Skills 和 OSS 上传都是可选增强。无需 Codex 也能运行网站和发布内容。"),
     heading("四个库分别管理什么"),
     bullet("Content：文章和项目共用一个实体库。ContentType 区分 blog/product，Language 区分 zh/en；正文写在记录页面中。"),

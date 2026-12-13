@@ -1,6 +1,6 @@
 # 复制 Notion 模板并部署
 
-[无密钥演示](https://vercel.com/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter) · [连接自己的副本部署](https://vercel.com/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter%2Fblob%2Fmain%2Fdocs%2Fdeployment.md)
+[无密钥演示](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter) · [连接自己的副本部署](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter%2Fblob%2Fmain%2Fdocs%2Fdeployment.md)
 
 ## 准备工作区
 
@@ -23,7 +23,7 @@
 
 ## 部署网站
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter%2Fblob%2Fmain%2Fdocs%2Fdeployment.md)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter%2Fblob%2Fmain%2Fdocs%2Fdeployment.md)
 
 登录 Vercel，选择个人 Git 账号和新仓库名，确认以下三项，点击 Deploy。
 

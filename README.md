@@ -10,8 +10,8 @@ Coastline 提供全屏分层插画、透明导航、纸张质感、双栏阅读�
 
 | 目标 | 入口 | 需要准备 |
 | --- | --- | --- |
-| 先看看 Coastline | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter) | 无需 Notion 密钥 |
-| 发布自己的内容 | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter%2Fblob%2Fmain%2Fdocs%2Fdeployment.md) | 自己的 Notion 连接和副本链接 |
+| 先看看 Coastline | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter) | 无需 Notion 密钥 |
+| 发布自己的内容 | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter%2Fblob%2Fmain%2Fdocs%2Fdeployment.md) | 自己的 Notion 连接和副本链接 |
 
 ## 从 Notion 到 Vercel
 
