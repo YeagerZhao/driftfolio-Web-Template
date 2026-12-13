@@ -14,7 +14,7 @@ async function inspect(dir){
   if(!/\.(?:tsx?|m?js|json|css|svg|md|ya?ml)$/.test(item.name) && relative !== ".env.example")continue;
   if(relative === "scripts/verify-distribution.mjs") continue;
   const body=await fs.readFile(file,"utf8");
-  if(/(?:\/sonny\/|\.vercel\/project\.json|[A-Z]:\\\\Users\\\\)/i.test(body))failures.push(relative+": private identity or scene reference");
+  if(/(?:\/sonny\/|\.vercel\/project\.json|[A-Z]:[\\/]+Users[\\/]+)/i.test(body))failures.push(relative+": private identity or scene reference");
   if(/(?:gh[pousr]_|github_pat_)[a-zA-Z0-9_]{20,}/.test(body)||/(?:ntn_|secret_)[A-Za-z0-9]{24,}/.test(body)||/AKIA[A-Z0-9]{16}/.test(body)||/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(body))failures.push(relative+": possible credential");
  }
 }

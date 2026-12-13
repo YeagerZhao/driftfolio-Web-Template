@@ -15,7 +15,7 @@ Coastline 提供全屏分层插画、透明导航、纸张质感、双栏阅读�
 
 ## 从 Notion 到 Vercel
 
-1. [准备独立的四库模板](docs/deployment.md#准备工作区)。已有模板副本可直接使用，或用仓库内的初始化工具在空白父页创建四个库。
+1. [准备独立的四库模板](docs/deployment.md#准备工作区)。已有模板副本可直接使用。也可以在空白页运行 `npm run template:notion -- --apply`，自动生成入门指南、四库、11 个编辑视图、33 条示例和配图。
 2. 创建只读 Notion 内部连接。在副本父页的「••• → 连接」添加它，复制**自己副本的页面链接**。
 3. 点击第二个部署按钮，创建自己的代码仓库。在 Vercel 填入 `NOTION_API_KEY` 和 `NOTION_CMS_PARENT_PAGE_ID`，确认 `CONTENT_SOURCE=notion`。
 4. 点击 Deploy。构建自动识别 Content、Journey、JourneyPhoto 和 About，检查字段与相册关联。Vercel 自动提供生产域名。

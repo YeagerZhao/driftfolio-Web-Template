@@ -15,6 +15,7 @@
     "verify:architecture": "node scripts/verify-separation-architecture.mjs",
     "verify:distribution": "node scripts/verify-distribution.mjs",
     "check:notion": "node tools/notion/check.mjs",
+    "template:notion": "node tools/notion/template.mjs",
     "setup:notion": "node tools/notion/setup.mjs",
     "seed:notion": "node tools/notion/seed.mjs",
     "publish:content": "node SKILLS/publish-blog-product/publish-content.mjs",

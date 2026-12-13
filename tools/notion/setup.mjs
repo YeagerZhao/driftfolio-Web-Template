@@ -44,7 +44,7 @@ export async function main(argv=process.argv.slice(2)) {
  console.table(Object.keys(SOURCE_ENV).map(name=>({database:name,action:discovered[name]?"reuse verified source":"create missing database"})));
  if(!args.apply){console.log("Read-only plan. Run --apply to create missing databases; no changes made.");return;}
  const sources=await applySetup({notion,parentId,discovered,save:state=>atomicJson(manifestPath,state)});
- const values=Object.fromEntries(Object.entries(SOURCE_ENV).map(([name,key])=>[key,sources[name].dataSourceId]));if(args["write-env"])await appendEnv(path.join(projectRoot,".env.local"),{NOTION_CMS_PARENT_PAGE_ID:parentId,...values});
+ const values=Object.fromEntries(Object.entries(SOURCE_ENV).map(([name,key])=>[key,sources[name].dataSourceId]));if(args["write-env"])await appendEnv(path.join(projectRoot,".env.local"),{NOTION_CMS_PARENT_PAGE_ID:process.env.NOTION_CMS_PARENT_PAGE_ID || parentId,...values});
  console.table(values);console.log("CMS initialized. Manifest: "+manifestPath+". Run npm run check:notion before deployment.");
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href)main().catch(error=>{console.error(friendlyFailure(error));process.exitCode=1;});

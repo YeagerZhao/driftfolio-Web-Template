@@ -32,3 +32,19 @@ test("deploy discovery refuses a parent with missing databases without creating 
   const notion={blocks:{children:{list:async()=>({results:[],has_more:false})}}};
   await assert.rejects(resolveParentSources(notion,{NOTION_CMS_PARENT_PAGE_ID:"https://www.notion.so/Copy-11111111111111111111111111111111?pvs=4"}),/Missing Content/);
 });
+
+import { createTemplate, templateExamples } from "../tools/notion/template.mjs";
+test("template creation rejects non-empty parents before writing",async()=>{
+  const notion={blocks:{children:{list:async()=>({results:[{type:"child_database"}],has_more:false})}}};
+  await assert.rejects(createTemplate(notion,"existing"),/new blank page/);
+});
+test("template photos use public exports with the original dimensions",async()=>{
+  const {gallery}=templateExamples();
+  for(const photo of gallery.photos){
+    const url=new URL(photo.imageUrl);
+    assert.equal(url.hostname,"raw.githubusercontent.com");
+    const png=await fs.readFile(new URL("../docs/media/"+url.pathname.split("/").at(-1),import.meta.url));
+    assert.equal(png.readUInt32BE(16),photo.width);
+    assert.equal(png.readUInt32BE(20),photo.height);
+  }
+});

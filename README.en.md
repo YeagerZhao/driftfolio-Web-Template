@@ -11,7 +11,7 @@ Publish a bilingual personal site with writing, projects, a monthly gallery and 
 
 ## Connect Notion
 
-Duplicate the whole template into your own workspace, or [create the four databases from the schema](docs/deployment.md). Keep Content, Journey, JourneyPhoto and About directly under one page. Grant a read-only internal connection access to that page. Keep your copy private.
+Duplicate the whole template into your own workspace, or generate a full copy with `npm run template:notion -- --apply`. Run this locally with a writable connection and a new blank parent in `.env.local`. Use the newly printed child page URL for deployment. Keep Content, Journey, JourneyPhoto and About directly under one page. Grant a read-only internal connection access to that page. Keep your copy private.
 
 Choose the Notion deployment link, create a Git repository and set these values in Vercel.
 
