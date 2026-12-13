@@ -1,0 +1,1 @@
+export default function Loading(){return <div className="page-state" role="status"><p>正在加载 / Loading…</p><div className="skeleton-line"/><div className="skeleton-line"/><div className="skeleton-line"/></div>;}

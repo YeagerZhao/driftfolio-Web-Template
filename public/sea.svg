@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" width="1600" height="600">
+  <title>Afternoon at the cape</title>
+  <defs>
+    <linearGradient id="sky" x2=".28" y2="1">
+      <stop stop-color="#102c78"/><stop offset=".4" stop-color="#205aba"/><stop offset=".68" stop-color="#50aaea"/><stop offset=".82" stop-color="#bfecee"/>
+    </linearGradient>
+    <linearGradient id="sea" x2=".07" y2="1">
+      <stop stop-color="#155aa9"/><stop offset=".5" stop-color="#107eb5"/><stop offset="1" stop-color="#19b6be"/>
+    </linearGradient>
+    <linearGradient id="cloud" x2=".2" y2="1">
+      <stop stop-color="#fffdf1"/><stop offset=".58" stop-color="#fff8df"/><stop offset="1" stop-color="#cbdfeb"/>
+    </linearGradient>
+    <linearGradient id="shade">
+      <stop stop-color="#102c70" stop-opacity=".65"/><stop offset=".58" stop-color="#193c85" stop-opacity="0"/>
+    </linearGradient>
+    <g id="gull" fill="#fffced"><path d="M-30-7Q-12-9 0 0 11-11 28-9 11-7 1 5L-2 4Q-9-3-30-7"/></g>
+    <g id="grass" fill="#8eb44a">
+      <path d="M0 0q-5-28-22-43Q-2-31 4-7q-1-33 5-51L9-3Q17-38 42-49 19-31 15 0"/>
+    </g>
+    <pattern id="glint" width="341" height="64" patternUnits="userSpaceOnUse">
+      <path d="M2 13h32l-9 1H6zm83 4h5v2h-5zm127 10h57l-32 2zm-62 23h18l7 2h-30zm-103 9h47l-35 2zm258-19h22v1h-22z" fill="#e5ffff"/>
+      <path d="M8 36h117l-57 3H22zm190-24h55l-6 1h-53zm62 43h28l-18 2z" fill="#06418e" opacity=".6"/>
+    </pattern>
+  </defs><path fill="url(#sea)" d="M0 445h1600v155H0z"/>
+  <path fill="url(#glint)" opacity=".76" d="M0 452h1600v148H0z"/>
+  <path fill="#9af5ee" d="M330 567l534-27-97 12 124-3-335 25zm115-66l180-9-123 10zm269-24l216-6-58 4zm-571 21l213-11-31 6z"/>
+  <path fill="#fffce8" d="M553 458h83l-59 2zm59 12h53v2h-53zm28-7h16v2h-16zm-61 34h50l-29 2zm54-16h108l-57 2zm-44 28h60l-36 2zm80-8h19v3h-19zm35 9h23v2h-23zm-79 22h91l-17 2h-74zm-102-2h71l-33 3zm72 35h117l-53 4z"/>
+  <!-- A distant sail and gulls -->
+  <path fill="#fffce6" d="M747 466h20l-1-45zm24 1h11l-13-31z"/><path fill="#192f60" d="M744 469h43l-10 6h-26z"/>
+  <use href="#gull" transform="translate(728 201) rotate(-12) scale(.85)"/>
+  <use href="#gull" transform="translate(798 145) rotate(14) scale(.54)"/>
+  <use href="#gull" transform="translate(665 233) rotate(23) scale(.43)"/>
+  <use href="#gull" transform="translate(837 174) rotate(7) scale(.31)"/>
+  <path fill="url(#shade)" d="M0 0h1600v600H0z"/>
+  </svg>

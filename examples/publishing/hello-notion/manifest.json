@@ -1,0 +1,18 @@
+{
+  "type": "blog",
+  "slug": "hello-notion",
+  "date": "2026-01-01",
+  "tags": [
+    "技术分享"
+  ],
+  "published": false,
+  "featured": false,
+  "zh": {
+    "title": "第一篇示例文章",
+    "summary": "从这份 Markdown 开始，练习预览和发布到自己的 Notion。"
+  },
+  "en": {
+    "title": "Your first example article",
+    "summary": "Start with this Markdown, preview it and publish to your own Notion."
+  }
+}

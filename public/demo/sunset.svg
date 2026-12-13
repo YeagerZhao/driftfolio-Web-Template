@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 400" width="860" height="400">
+  <title>An evening ferry</title>
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#bf5764"/><stop offset=".5" stop-color="#fe8954"/><stop offset="1" stop-color="#ffce87"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#dusk)" d="M0 0h860v255H0z"/>
+  <circle cx="585" cy="176" r="106" fill="#fff1b8"/>
+  <path fill="#ffda98" d="M0 83l193-16L0 91zm351 79 180-14-92 12zm293-27 216-42v18zM100 128l128-9-27 5z"/>
+  <path fill="#99435b" d="M0 180l67-19 111 47 100-17 88 41 89-14 89 22 188-47 52 9 76-16v76H0z"/>
+  <path fill="#30375d" d="M0 182l176 54 82-13 79 25 262 6 133-33 73-1 55-27v67H0z"/>
+  <path fill="#285482" d="M0 252h860v148H0z"/>
+  <path fill="#fb8159" d="M0 254h860l-418 11 315 8-138 6 91 5-388 13 328-15-459-11 332-5zM440 311l308-10-112 10 71 4-175 4zm-89 25h411l-255 8zm202 27 173 4-274 8z"/>
+  <path fill="#ffe099" d="M395 261h306l-84 6zm90 13h167l-139 5zm84 20h86l-35 5zm-98 10h142l-87 5zm63 26h113l-47 5z"/>
+  <path fill="#ffe8b4" d="M170 281h166v-30H219v11h-49z"/>
+  <path fill="#15264d" d="M136 280h230l-25 24H175zm73-33h118v7H209zm38-20h14v21h-14zm-41 38h120v8H206z"/>
+  <path stroke="#172950" stroke-width="4" d="M299 219v33m-13-23h25"/>
+  <path fill="#172950" d="M237 314l107-6-12 6-166 5zM0 333l72-11 144 78H0zm582 67 169-68 109-14v82z"/>
+</svg>

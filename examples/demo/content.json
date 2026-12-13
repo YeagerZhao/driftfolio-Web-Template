@@ -1,0 +1,178 @@
+[
+  {
+    "type": "blog",
+    "slug": "how-it-works",
+    "language": "zh",
+    "title": "认识这个内容网站",
+    "summary": "从 Notion 到页面：理解一次 Next.js 部署中的内容、界面与缓存。",
+    "date": "2026-01-15",
+    "tags": [
+      "技术分享"
+    ],
+    "featured": true,
+    "published": true,
+    "body": "articles/how-it-works.zh.md"
+  },
+  {
+    "type": "blog",
+    "slug": "how-it-works",
+    "language": "en",
+    "title": "How this content site works",
+    "summary": "Follow content from Notion to a page inside one Next.js application.",
+    "date": "2026-01-15",
+    "tags": [
+      "技术分享"
+    ],
+    "featured": true,
+    "published": true,
+    "body": "articles/how-it-works.en.md"
+  },
+  {
+    "type": "blog",
+    "slug": "connect-notion",
+    "language": "zh",
+    "title": "连接自己的 Notion",
+    "summary": "复制或初始化四个库，授权 Connection，并检查数据源与相册关系。",
+    "date": "2026-01-14",
+    "tags": [
+      "技术分享"
+    ],
+    "featured": false,
+    "published": true,
+    "body": "articles/connect-notion.zh.md"
+  },
+  {
+    "type": "blog",
+    "slug": "connect-notion",
+    "language": "en",
+    "title": "Connect your own Notion",
+    "summary": "Prepare four data sources, authorize your connection and check the album relation.",
+    "date": "2026-01-14",
+    "tags": [
+      "技术分享"
+    ],
+    "featured": false,
+    "published": true,
+    "body": "articles/connect-notion.en.md"
+  },
+  {
+    "type": "blog",
+    "slug": "publish-content",
+    "language": "zh",
+    "title": "发布与更新内容",
+    "summary": "用 Notion 直接发布，或选择 Markdown 与终端工具作为增强路径。",
+    "date": "2026-01-13",
+    "tags": [
+      "技术分享"
+    ],
+    "featured": false,
+    "published": true,
+    "body": "articles/publish-content.zh.md"
+  },
+  {
+    "type": "blog",
+    "slug": "publish-content",
+    "language": "en",
+    "title": "Publish and update content",
+    "summary": "Publish directly in Notion, or use Markdown and command-line tools as an optional workflow.",
+    "date": "2026-01-13",
+    "tags": [
+      "技术分享"
+    ],
+    "featured": false,
+    "published": true,
+    "body": "articles/publish-content.en.md"
+  },
+  {
+    "type": "blog",
+    "slug": "make-it-yours",
+    "language": "zh",
+    "title": "把基础界面改成自己的样子",
+    "summary": "从信息与排版开始，再调整组件，最后加入自己的素材。",
+    "date": "2026-01-12",
+    "tags": [
+      "个人思考"
+    ],
+    "featured": false,
+    "published": true,
+    "body": "articles/make-it-yours.zh.md"
+  },
+  {
+    "type": "blog",
+    "slug": "make-it-yours",
+    "language": "en",
+    "title": "Make the interface your own",
+    "summary": "Start with information and typography, then components, then your own assets.",
+    "date": "2026-01-12",
+    "tags": [
+      "个人思考"
+    ],
+    "featured": false,
+    "published": true,
+    "body": "articles/make-it-yours.en.md"
+  },
+  {
+    "type": "blog",
+    "slug": "deploy-and-maintain",
+    "language": "zh",
+    "title": "部署与长期维护",
+    "summary": "部署一个 Next.js 项目，分清代码更新、内容更新和通用修复。",
+    "date": "2026-01-11",
+    "tags": [
+      "技术分享"
+    ],
+    "featured": false,
+    "published": true,
+    "body": "articles/deploy-and-maintain.zh.md"
+  },
+  {
+    "type": "blog",
+    "slug": "deploy-and-maintain",
+    "language": "en",
+    "title": "Deploy and maintain the site",
+    "summary": "Deploy one Next.js application and distinguish code, content and shared fixes.",
+    "date": "2026-01-11",
+    "tags": [
+      "技术分享"
+    ],
+    "featured": false,
+    "published": true,
+    "body": "articles/deploy-and-maintain.en.md"
+  },
+  {
+    "type": "product",
+    "slug": "example-project",
+    "language": "zh",
+    "title": "海岛航线图",
+    "summary": "一份可翻阅的海岛旅行地图，把渡轮航线、码头笔记和沿岸照片放在一起。",
+    "date": "2026-01-10",
+    "tags": [
+      "Next.js",
+      "Notion",
+      "TypeScript"
+    ],
+    "featured": true,
+    "published": true,
+    "status": "active",
+    "coverImage": "/demo/sunset.svg",
+    "body": "articles/example-project.zh.md"
+  },
+  {
+    "type": "product",
+    "slug": "example-project",
+    "language": "en",
+    "title": "Island Atlas",
+    "summary": "A field guide to island ferries, with notes from each pier and photos from the shore.",
+    "date": "2026-01-10",
+    "tags": [
+      "Next.js",
+      "Notion",
+      "TypeScript"
+    ],
+    "featured": true,
+    "published": true,
+    "status": "active",
+    "coverImage": "/demo/sunset.svg",
+    "body": "articles/example-project.en.md"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "nav": {
+    "home": "首页",
+    "blog": "文章",
+    "product": "项目",
+    "journey": "旅程",
+    "about": "关于"
+  },
+  "common": {
+    "language": "语言",
+    "back": "返回"
+  }
+}

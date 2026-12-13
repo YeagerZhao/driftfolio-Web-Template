@@ -1,0 +1,10 @@
+{
+  "name": "notion-site-starter",
+  "version": "0.1.0",
+  "configVersion": 1,
+  "cmsSchemaVersion": 1,
+  "contractVersion": "1",
+  "notionApiVersion": "2025-09-03",
+  "licenseStatus": "MIT",
+  "publicRelease": true
+}

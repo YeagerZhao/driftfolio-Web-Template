@@ -1,0 +1,13 @@
+{
+  "nav": {
+    "home": "Home",
+    "blog": "Writing",
+    "product": "Projects",
+    "journey": "Journey",
+    "about": "About"
+  },
+  "common": {
+    "language": "Language",
+    "back": "Back"
+  }
+}

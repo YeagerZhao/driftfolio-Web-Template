@@ -1,0 +1,68 @@
+:root {
+  --font-latin: "Newsreader Variable", Georgia;
+  --font-cjk: "Noto Sans SC Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --font-ui: var(--font-cjk);
+  --font-home-tagline-cjk: "Noto Sans SC Variable", "Source Han Sans SC", "Source Han Sans CN", "思源黑体", sans-serif;
+  --font-home-greeting-cjk: "Noto Serif SC Variable", "Source Han Serif SC", "Source Han Serif CN", "思源宋体", serif;
+  --font-code: "Spline Sans Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas;
+  --font-display: var(--font-latin), var(--font-cjk), serif;
+  --font-body: var(--font-ui);
+  --font-article: var(--font-ui);
+  --font-home-tagline: var(--font-latin), var(--font-home-tagline-cjk), sans-serif;
+  --font-home-greeting: var(--font-latin), var(--font-home-greeting-cjk), serif;
+  --font-mono: var(--font-code), var(--font-cjk), monospace;
+  --fs-h1: 2.75rem;
+  --fs-h2: 1.75rem;
+  --fs-h3: 1.3125rem;
+  --fs-h4: 1.3125rem;
+  --fs-lead: 1.25rem;
+  --fs-body: 1.0625rem;
+  --fs-small: 0.9375rem;
+  --fs-meta: 0.8125rem;
+  --fs-micro: 0.6875rem;
+  --lh-snug: 1.28;
+  --lh-normal: 1.45;
+  --lh-relaxed: 1.72;
+  --article-paragraph-gap: 1.25rem;
+  --article-media-gap: 1.75rem;
+
+  --ls-tight: -0.02em;
+  --ls-meta: 0.01em;
+  --ls-kicker: 0.18em;
+  --fw-med: 500;
+  --fw-semi: 600;
+}
+
+html[lang="en"] {
+  --font-article: var(--font-latin), Georgia, serif;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --fs-h1: 2rem;
+    --fs-h2: 1.5rem;
+    --fs-h3: 1.1875rem;
+    --fs-h4: 1.1875rem;
+    --fs-lead: 1.1rem;
+  }
+}
+
+
+:root {
+  --surface-page:#f5f2e8; --surface-reading:#fcfbf5; --surface-module:#f8f6ee; --surface-mount:#edf2f4;
+  --surface-media-panel:#f8f6ee; --media-stage:#000; --surface-rule:#cad3d6; --surface-radius:0px;
+  --surface-note:#f8f4e9; --writing-edge:#ccd1c4; --writing-radius:4px;
+  --ink:#292a31; --ink-2:#53535c; --ink-3:#53535c; --muted:#53535c; --blue:#2447a3; --white:#fffaf0;
+  --text-strong:var(--ink); --text-body:var(--ink); --text-muted:var(--muted); --text-faint:var(--muted); --text-invert:var(--white);
+  --surface-card:var(--surface-module); --surface-raised:var(--surface-mount); --surface-sunken:#e4ebee; --surface-blk:#000;
+  --bg-base:var(--surface-page); --bg-deep:#000; --paper-canvas:var(--surface-page);
+  --accent:var(--blue); --accent-strong:#103b79; --heading:var(--ink); --link:var(--blue); --link-hover:#103b79;
+  --border-hairline:var(--surface-rule); --border-strong:#8196a2; --focus-ring:var(--blue); --line:var(--surface-rule); --line-strong:#8196a2;
+  --ink-on-gold:var(--white); --ink-on-cool:var(--white); --marker:#b9d5e8;
+  --tint-gold:#164c9b0d; --tint-steel:#164c9b10; --tint-olive:#142d4008;
+  --c-blue:var(--blue); --c-steel:#5d7c94; --c-navy:#164c9b; --c-terra:#b94a2c; --c-slate:#667d8a; --c-gold:#b94a2c;
+  --code-keyword:#145998; --code-string:#2f6656; --code-function:#335f87; --code-literal:#a74d2f; --code-comment:#5f6d76;
+  --nav-h:68px;
+}
+
+:root { --text:var(--ink); --border:var(--surface-rule); --background:var(--surface-page); --surface:var(--surface-mount); --focus:var(--blue); --reading-width:70ch; --c-olive:#547035; --dur-fast:160ms; --ease:ease; }

@@ -1,0 +1,4642 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Notion Site Content Contracts",
+    "version": "1.0.0",
+    "description": "当前采用单个Next.js/Vercel项目；本文件仅components.schemas用于生成共享DTO与AST校验，不声明独立HTTP内容服务。原独立服务paths已归档到本地历史记录；保留原文件名供生成器与文档追踪。业务调用入口位于src/server/content，页面与UI不依赖CMS字段。跨服务事件模型暂作为历史兼容类型保留，不表示当前部署仍运行事件服务。"
+  },
+  "paths": {},
+  "components": {
+    "parameters": {
+      "Locale": {
+        "name": "locale",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Locale"
+        },
+        "description": "必须显式选择 zh/en；v1 不静默回落。"
+      },
+      "ContentTypeQuery": {
+        "name": "type",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/ContentType"
+        },
+        "description": "一次请求只返回一种内容，blog/product 共用此路径。"
+      },
+      "ContentTypePath": {
+        "name": "type",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/ContentType"
+        },
+        "description": "已发布内容类型。"
+      },
+      "Slug": {
+        "name": "slug",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Slug"
+        },
+        "description": "原有公开 slug，不作自动改写。"
+      },
+      "AssetId": {
+        "name": "assetId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/PublicId"
+        },
+        "description": "已发布资源索引中的公开稳定标识。不是原始 blockId，也不接收 url。"
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 24
+        },
+        "description": "每页上限；不影响 page.total 或两类 facets 各自定义的完整聚合范围。"
+      },
+      "Cursor": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "description": "不透明业务游标，绑定全部结果过滤条件、排序和快照。输入错误 400，已失效快照 409；不用于裁剪 facets 的聚合范围。"
+      },
+      "Search": {
+        "name": "q",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "description": "去首尾空白后做不区分大小写的包含匹配；空字符串视为未筛选。items/page.total 在完整集合搜索，不只查本页。Content facets.tags 排除 q；Journey facets.periods 保留 q。不声称已有正文全文搜索。"
+      },
+      "Tag": {
+        "name": "tag",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/Tag"
+        },
+        "description": "单个精确标签；对 items 和 page.total 与 q/type/locale 为 AND。对 Content facets.tags 不生效，以保留全部可选标签。"
+      },
+      "ContentSort": {
+        "name": "sort",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "recent",
+            "featured"
+          ],
+          "default": "recent"
+        },
+        "description": "recent: publishedAt 降序、id 升序；featured: featured=true 优先，再按 publishedAt 降序、id 升序。空日期排最后。blog/product 均支持，首页 Product 使用 featured。"
+      },
+      "JourneyType": {
+        "name": "type",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/JourneyType"
+        },
+        "description": "可选 Journey 类别，作用于 items/page.total 和 facets.periods；periods 仅排除 year/month/cursor/limit，不排除此 type 条件。"
+      },
+      "Year": {
+        "name": "year",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9999
+        },
+        "description": "可选归档年份，只影响 Journey items/page.total；不影响 facets.periods，保留完整月份侧栏。"
+      },
+      "Month": {
+        "name": "month",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "description": "可选归档月份；提供 month 时必须同时提供 year，否则 400。只影响 Journey items/page.total，不影响 facets.periods。"
+      },
+      "IndexLocale": {
+        "name": "locale",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/Locale"
+        },
+        "description": "内部索引可省略，省略时包括全部已发布语言。"
+      },
+      "IndexType": {
+        "name": "type",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "blog",
+            "product",
+            "journey"
+          ]
+        },
+        "description": "可选按动态路由领域过滤；不含固定首页/栏目/About 路由。"
+      },
+      "IfNoneMatch": {
+        "name": "If-None-Match",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "description": "GET 条件请求：JSON 按弱语义版本 ETag 或实际完整表示的强 ETag 验证；不能把 data-only hash 当作含动态 metadata envelope 的强 ETag。匹配时返回 304，无 JSON body；客户端保留缓存表示，不能把新响应 requestId 与旧 envelope.requestId 强制比较。"
+      },
+      "ByteRange": {
+        "name": "Range",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "pattern": "^bytes=(?:[0-9]+-[0-9]*|-[0-9]+)$"
+        },
+        "description": "仅支持单段 bytes 范围。只适用于可范围读取的媒体；不支持多段范围。"
+      },
+      "EventTimestamp": {
+        "name": "X-Event-Timestamp",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 0
+        },
+        "description": "签名 Unix 秒时间戳；接收时间偏差最多 300 秒。重试保留 eventId，但需生成新的时间戳和签名。"
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "输入不符合契约。非法 locale、type、JSON 或范围参数不能被隐式解释为正常空结果或全量刷新。",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "服务关联 ID；JSON 响应与 meta.requestId 或 error.requestId 一致。"
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "公开 JSON 初期建议 TTL 3600 秒；实际值由部署配置明确。内部索引、运维和错误响应使用 no-store。HTTP/CDN 与 API 内部缓存须一起设计失效。"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "请求参数不符合约定。",
+                "requestId": "request_example_001",
+                "retryable": false,
+                "details": {
+                  "type": "validation",
+                  "issues": [
+                    {
+                      "field": "locale",
+                      "message": "必须是 zh 或 en。"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "缺失或错误的内部凭据/事件签名。",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "服务关联 ID；JSON 响应与 meta.requestId 或 error.requestId 一致。"
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "公开 JSON 初期建议 TTL 3600 秒；实际值由部署配置明确。内部索引、运维和错误响应使用 no-store。HTTP/CDN 与 API 内部缓存须一起设计失效。"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "UNAUTHORIZED",
+                "message": "身份验证失败。",
+                "requestId": "request_example_001",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "已验证身份但没有当前 scope 的权限；不泄露私有资源是否存在。",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "服务关联 ID；JSON 响应与 meta.requestId 或 error.requestId 一致。"
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "公开 JSON 初期建议 TTL 3600 秒；实际值由部署配置明确。内部索引、运维和错误响应使用 no-store。HTTP/CDN 与 API 内部缓存须一起设计失效。"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "FORBIDDEN",
+                "message": "没有执行此操作的权限。",
+                "requestId": "request_example_001",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "只表示对应语言的已发布内容不存在。CMS 超时、配置缺失或转换失败不能伪装为 404。",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "服务关联 ID；JSON 响应与 meta.requestId 或 error.requestId 一致。"
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "公开 JSON 初期建议 TTL 3600 秒；实际值由部署配置明确。内部索引、运维和错误响应使用 no-store。HTTP/CDN 与 API 内部缓存须一起设计失效。"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "CONTENT_NOT_FOUND",
+                "message": "当前语言的内容尚未发布。",
+                "requestId": "request_example_001",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "AssetNotFound": {
+        "description": "资源不存在或不在公开发布范围，统一返回 404；不知道资源 ID 不是唯一防护。",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "服务关联 ID；JSON 响应与 meta.requestId 或 error.requestId 一致。"
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "公开 JSON 初期建议 TTL 3600 秒；实际值由部署配置明确。内部索引、运维和错误响应使用 no-store。HTTP/CDN 与 API 内部缓存须一起设计失效。"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "ASSET_NOT_FOUND",
+                "message": "资源不可用。",
+                "requestId": "request_example_001",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "CursorConflict": {
+        "description": "游标索引快照不再可用，清空 cursor 后重新获取第一页，不拼接不同版本。",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "服务关联 ID；JSON 响应与 meta.requestId 或 error.requestId 一致。"
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "公开 JSON 初期建议 TTL 3600 秒；实际值由部署配置明确。内部索引、运维和错误响应使用 no-store。HTTP/CDN 与 API 内部缓存须一起设计失效。"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "CURSOR_EXPIRED",
+                "message": "列表已更新，请重新获取第一页。",
+                "requestId": "request_example_001",
+                "retryable": false,
+                "details": {
+                  "type": "cursor",
+                  "currentRevision": "routes_demo_v2"
+                }
+              }
+            }
+          }
+        }
+      },
+      "EventConflict": {
+        "description": "同一 eventId 与已记录的不同事件内容冲突；完全相同事件重投必须幂等处理。",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "服务关联 ID；JSON 响应与 meta.requestId 或 error.requestId 一致。"
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "公开 JSON 初期建议 TTL 3600 秒；实际值由部署配置明确。内部索引、运维和错误响应使用 no-store。HTTP/CDN 与 API 内部缓存须一起设计失效。"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "EVENT_CONFLICT",
+                "message": "事件标识已用于不同内容。",
+                "requestId": "request_example_001",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "受控速率/并发限制；客户端遵循 Retry-After，重试次数有界。",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "服务关联 ID；JSON 响应与 meta.requestId 或 error.requestId 一致。"
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "公开 JSON 初期建议 TTL 3600 秒；实际值由部署配置明确。内部索引、运维和错误响应使用 no-store。HTTP/CDN 与 API 内部缓存须一起设计失效。"
+          },
+          "Retry-After": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "可恢复故障或限流时的建议等待秒数或 HTTP 日期。"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "RATE_LIMITED",
+                "message": "请求较多，请稍后重试。",
+                "requestId": "request_example_001",
+                "retryable": true
+              }
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "上游失败、API 未准备好或数据规范化失败。返回 503，不返回 200 空列表或 404；不缓存部分正文。",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "服务关联 ID；JSON 响应与 meta.requestId 或 error.requestId 一致。"
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "公开 JSON 初期建议 TTL 3600 秒；实际值由部署配置明确。内部索引、运维和错误响应使用 no-store。HTTP/CDN 与 API 内部缓存须一起设计失效。"
+          },
+          "Retry-After": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "可恢复故障或限流时的建议等待秒数或 HTTP 日期。"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "UPSTREAM_UNAVAILABLE",
+                "message": "内容服务暂时不可用。",
+                "requestId": "request_example_001",
+                "retryable": true
+              }
+            }
+          }
+        }
+      },
+      "InvalidationIncomplete": {
+        "description": "后台内容可能已提交；两端缓存阶段尚未全部成功。保留 eventId 重投缓存事件，不自动重新发布正文。",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "服务关联 ID；JSON 响应与 meta.requestId 或 error.requestId 一致。"
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "公开 JSON 初期建议 TTL 3600 秒；实际值由部署配置明确。内部索引、运维和错误响应使用 no-store。HTTP/CDN 与 API 内部缓存须一起设计失效。"
+          },
+          "Retry-After": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "可恢复故障或限流时的建议等待秒数或 HTTP 日期。"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "INVALIDATION_INCOMPLETE",
+                "message": "缓存更新尚未全部完成。",
+                "requestId": "request_example_001",
+                "retryable": true,
+                "details": {
+                  "type": "invalidation",
+                  "eventId": "7e99bb14-33f4-4b19-a7ab-40776c4618a3",
+                  "apiStage": "verified",
+                  "webStage": "failed"
+                }
+              }
+            }
+          }
+        }
+      },
+      "MediaTooLarge": {
+        "description": "源声明或读取过程超过服务配置上限，流式读取须立即中止，而不是读完后才限制。",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "服务关联 ID；JSON 响应与 meta.requestId 或 error.requestId 一致。"
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "公开 JSON 初期建议 TTL 3600 秒；实际值由部署配置明确。内部索引、运维和错误响应使用 no-store。HTTP/CDN 与 API 内部缓存须一起设计失效。"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "MEDIA_TOO_LARGE",
+                "message": "文件超过允许大小。",
+                "requestId": "request_example_001",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "UnsupportedMedia": {
+        "description": "媒体类型不在资源已登记类型和服务允许列表内；不透传不可信 Content-Type。",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "服务关联 ID；JSON 响应与 meta.requestId 或 error.requestId 一致。"
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "公开 JSON 初期建议 TTL 3600 秒；实际值由部署配置明确。内部索引、运维和错误响应使用 no-store。HTTP/CDN 与 API 内部缓存须一起设计失效。"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "UNSUPPORTED_MEDIA_TYPE",
+                "message": "文件类型不受支持。",
+                "requestId": "request_example_001",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "RangeNotSatisfiable": {
+        "description": "范围不满足资源大小或不受支持。",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "服务关联 ID；JSON 响应与 meta.requestId 或 error.requestId 一致。"
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "公开 JSON 初期建议 TTL 3600 秒；实际值由部署配置明确。内部索引、运维和错误响应使用 no-store。HTTP/CDN 与 API 内部缓存须一起设计失效。"
+          },
+          "Content-Range": {
+            "schema": {
+              "type": "string",
+              "pattern": "^bytes (?:[0-9]+-[0-9]+|\\*)/[0-9]+$"
+            },
+            "description": "206 的已返回范围或 416 的总大小。"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "RANGE_NOT_SATISFIABLE",
+                "message": "无法读取该文件范围。",
+                "requestId": "request_example_001",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "未预期内部失败，使用 requestId 关联脱敏日志，不将实现细节暴露给客户端。",
+        "headers": {
+          "X-Request-Id": {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "服务关联 ID；JSON 响应与 meta.requestId 或 error.requestId 一致。"
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "公开 JSON 初期建议 TTL 3600 秒；实际值由部署配置明确。内部索引、运维和错误响应使用 no-store。HTTP/CDN 与 API 内部缓存须一起设计失效。"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "error": {
+                "code": "INTERNAL_ERROR",
+                "message": "服务处理失败。",
+                "requestId": "request_example_001",
+                "retryable": false
+              }
+            }
+          }
+        }
+      },
+      "NotModified": {
+        "description": "If-None-Match 按该资源的弱语义验证标识或完整表示强验证标识匹配。304 无任何 JSON body/envelope；客户端使用已有缓存表示，新 X-Request-Id 仅标识本次条件请求。",
+        "headers": {
+          "ETag": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "JSON 默认建议弱 ETag，形如 W/\"semantic-hash\"，基于完整规范化 data、schemaVersion、revision 和请求的 locale/filter/sort/page 语义；可排除逐请求变化的 meta.requestId/generatedAt。不得把仅 data 的哈希冒充含动态 envelope 的强 ETag。若选择强 ETag，必须针对实际完整所选表示字节（含动态 metadata，并区分编码）计算。媒体字节可以使用其完整资源表示的强 ETag；206 使用同一完整资源验证标识。"
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "公开 JSON 初期建议 TTL 3600 秒；实际值由部署配置明确。内部索引、运维和错误响应使用 no-store。HTTP/CDN 与 API 内部缓存须一起设计失效。"
+          },
+          "X-Request-Id": {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "服务关联 ID；JSON 响应与 meta.requestId 或 error.requestId 一致。"
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Locale": {
+        "type": "string",
+        "enum": [
+          "zh",
+          "en"
+        ]
+      },
+      "ContentType": {
+        "type": "string",
+        "enum": [
+          "blog",
+          "product"
+        ]
+      },
+      "JourneyType": {
+        "type": "string",
+        "enum": [
+          "album",
+          "vlog",
+          "anime-edit",
+          "travel-note"
+        ]
+      },
+      "PublicId": {
+        "type": "string",
+        "description": "稳定公开业务标识；不得直接使用 Notion page/block/database ID。",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{5,127}$"
+      },
+      "AnchorId": {
+        "type": "string",
+        "description": "自有文档的稳定公开锚点。",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
+      },
+      "LegacyAnchor": {
+        "type": "string",
+        "description": "历史页面已公开的 fragment alias。仅用于保留旧 hash 导航，不是媒体或后台资源的授权凭据。",
+        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+      },
+      "Slug": {
+        "type": "string",
+        "description": "保持已上线 slug；只校验长度与编码，不重新 slugify。不得含 /、?、#、反斜线或控制字符。",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[^/?#\\\\\\u0000-\\u001F\\u007F]+$"
+      },
+      "Revision": {
+        "type": "string",
+        "description": "规范化公开内容或索引快照版本；不是 CMS 原始 ID 或部署版本。",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9._:-]+$"
+      },
+      "Timestamp": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "Date": {
+        "type": "string",
+        "description": "内容日期，不受浏览器或服务器时区重新解释。",
+        "format": "date"
+      },
+      "HttpsUrl": {
+        "type": "string",
+        "description": "HTTPS公开URL；开发及本地验收仅允许loopback HTTP地址。生产服务必须拒绝以loopback作为公开origin。",
+        "format": "uri",
+        "pattern": "^(?:https://|http://(?:localhost|127\\.0\\.0\\.1|\\[::1\\])(?::[0-9]+)?(?:/|$))"
+      },
+      "HttpUrl": {
+        "type": "string",
+        "description": "经过协议校验的绝对 HTTP/HTTPS 外部链接。",
+        "format": "uri",
+        "pattern": "^https?://"
+      },
+      "InlineLinkUrl": {
+        "type": "string",
+        "description": "仅允许 http、https、mailto、tel 和站内 fragment；前端仍须按链接类型安全渲染，禁止 javascript/data 等协议。",
+        "pattern": "^(https?://|mailto:|tel:|#).+"
+      },
+      "Tag": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "Tone": {
+        "type": "string",
+        "enum": [
+          "default",
+          "muted",
+          "accent",
+          "info",
+          "success",
+          "warning",
+          "danger",
+          "gold",
+          "steel",
+          "olive",
+          "navy",
+          "terra"
+        ],
+        "description": "语义色调标识，由Web映射到视觉token；保留已发布About的旧键以避免改变颜色。"
+      },
+      "TranslationRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "slug": {
+            "$ref": "#/components/schemas/Slug"
+          }
+        },
+        "required": [
+          "locale",
+          "slug"
+        ],
+        "description": "仅列出已发布且可访问的译文，不假定不同语言必须具有相同 slug。"
+      },
+      "RequestMeta": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "1"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "generatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "当前 envelope 的生成时间，可能随请求变化；使用弱语义 ETag 时可排除该动态字段，若使用强 ETag 则完整表示计算必须包含它。"
+          },
+          "requestId": {
+            "type": "string",
+            "description": "与本次带 JSON body 的响应 X-Request-Id 一致。304 没有新 JSON envelope，不要求新 header ID 与客户端缓存的旧 meta.requestId 一致。",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "revision",
+          "generatedAt",
+          "requestId"
+        ]
+      },
+      "Page": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "不透明业务游标，绑定全部过滤条件、排序和快照；不是 Notion cursor。",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "应用当前列表全部业务过滤条件后的总记录数；Content 包括 locale/type/q/tag，Journey 包括 locale/q/type/year/month。排除 cursor/limit，不是本页数量；facets 使用各自明确的独立筛选范围，不要求其计数等于 total。"
+          }
+        },
+        "required": [
+          "nextCursor",
+          "hasMore",
+          "total"
+        ],
+        "description": "hasMore 为 false 时 nextCursor 必须为 null；为 true 时必须为非空字符串，由实现契约测试保证。"
+      },
+      "TagFacet": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Tag"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "在当前 locale/type 的完整已发布集合内计数，排除 q、tag、cursor、limit；不是当前筛选结果或当前页数量。"
+          }
+        },
+        "required": [
+          "value",
+          "count"
+        ]
+      },
+      "PeriodFacet": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "匹配 locale、q、type 的该年月完整记录数；排除 year、month、cursor、limit，不是当前所选月份结果或单页数量。"
+          }
+        },
+        "required": [
+          "year",
+          "month",
+          "count"
+        ]
+      },
+      "ContentFacets": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagFacet"
+            }
+          }
+        },
+        "required": [
+          "tags"
+        ],
+        "description": "tags 只按 locale + type 的完整已发布集合聚合，明确排除 q、tag、cursor、limit；排序也不改变标签聚合。保留原 Blog 标签栏，不因关键词、选中标签或分页而隐藏其他可选标签。count 是该 locale/type 全集合内带此标签的记录数，可以大于当前筛选结果的 page.total；不同标签可重叠。"
+      },
+      "JourneyFacets": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PeriodFacet"
+            }
+          }
+        },
+        "required": [
+          "periods"
+        ],
+        "description": "periods 保留 locale、q、type 条件，对匹配的完整已发布 Journey 集合按年月计数；明确排除 year、month、cursor、limit。选择某年某月只缩小 items 和 page.total，不收缩月份侧栏。periods 不能从单页 items 推导。"
+      },
+      "MediaVariants": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "thumbnail": {
+            "$ref": "#/components/schemas/HttpsUrl"
+          },
+          "preview": {
+            "$ref": "#/components/schemas/HttpsUrl"
+          },
+          "full": {
+            "$ref": "#/components/schemas/HttpsUrl"
+          }
+        },
+        "required": [],
+        "description": "可选变体只使用永久公开 OSS URL 或受限媒体 URL；内容变化时 URL 版本必须变化。"
+      },
+      "MediaRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PublicId"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "audio",
+              "video",
+              "pdf",
+              "file"
+            ]
+          },
+          "url": {
+            "$ref": "#/components/schemas/PublicMediaUrl"
+          },
+          "alt": {
+            "type": "string",
+            "description": "已有真实描述或现有可访问性回退，不能假造 CMS 中不存在的摄影说明。",
+            "maxLength": 2000
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mimeType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9.+-]*/[A-Za-z0-9][A-Za-z0-9.+-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "variants": {
+            "$ref": "#/components/schemas/MediaVariants"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "url",
+          "alt",
+          "width",
+          "height",
+          "mimeType"
+        ],
+        "description": "已发布资源引用。url 为永久公开地址或 /v1/media/{assetId} 的绝对地址。不得返回 CMS 签名 URL、原始 block ID、任意上游 URL 参数。媒体映射及发布范围检查由 API 负责。"
+      },
+      "SeoFields": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "image",
+          "publishedAt",
+          "updatedAt"
+        ],
+        "description": "内容语义字段。canonical、hreflang、OG 页面 URL 由 web 用公开站点域名和 translations 组装，不使用 API 主机名。"
+      },
+      "ProductFields": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "active",
+              "planned"
+            ]
+          },
+          "visitUrl": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HttpUrl"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "visitUrl",
+          "icon"
+        ]
+      },
+      "TocEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "level": {
+            "type": "integer",
+            "enum": [
+              2,
+              3
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "level"
+        ],
+        "description": "id 必须命中同一 document 的 heading 公开 id。历史 fragment 通过节点 legacyAnchors 保留。"
+      },
+      "InlineMark": {
+        "type": "string",
+        "enum": [
+          "bold",
+          "italic",
+          "strikethrough",
+          "underline",
+          "code"
+        ]
+      },
+      "TextInline": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "text"
+          },
+          "text": {
+            "type": "string"
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InlineMark"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "type",
+          "text"
+        ]
+      },
+      "InlineEquation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "inlineEquation"
+          },
+          "expression": {
+            "type": "string",
+            "maxLength": 20000
+          }
+        },
+        "required": [
+          "type",
+          "expression"
+        ]
+      },
+      "LinkInline": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "link"
+          },
+          "href": {
+            "$ref": "#/components/schemas/InlineLinkUrl"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TextInline"
+                },
+                {
+                  "$ref": "#/components/schemas/InlineEquation"
+                }
+              ]
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "type",
+          "href",
+          "children"
+        ]
+      },
+      "Inline": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TextInline"
+          },
+          {
+            "$ref": "#/components/schemas/LinkInline"
+          },
+          {
+            "$ref": "#/components/schemas/InlineEquation"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "text": "#/components/schemas/TextInline",
+            "link": "#/components/schemas/LinkInline",
+            "inlineEquation": "#/components/schemas/InlineEquation"
+          }
+        }
+      },
+      "BilibiliVideo": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "bilibili"
+          },
+          "videoId": {
+            "type": "string",
+            "pattern": "^(?:BV[A-Za-z0-9]+|av[0-9]+)$"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "provider",
+          "videoId",
+          "page"
+        ]
+      },
+      "YouTubeVideo": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "youtube"
+          },
+          "videoId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{11}$"
+          }
+        },
+        "required": [
+          "provider",
+          "videoId"
+        ]
+      },
+      "HostedVideo": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "file"
+          },
+          "media": {
+            "$ref": "#/components/schemas/MediaRef"
+          }
+        },
+        "required": [
+          "provider",
+          "media"
+        ],
+        "description": "media.kind 必须为 video；播放器只使用受限公开媒体引用。"
+      },
+      "ExternalVideo": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "external"
+          },
+          "url": {
+            "$ref": "#/components/schemas/HttpUrl"
+          }
+        },
+        "required": [
+          "provider",
+          "url"
+        ],
+        "description": "未知平台降级为外链，不允许把任意 URL 直接插入 iframe。"
+      },
+      "VideoRef": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/BilibiliVideo"
+          },
+          {
+            "$ref": "#/components/schemas/YouTubeVideo"
+          },
+          {
+            "$ref": "#/components/schemas/HostedVideo"
+          },
+          {
+            "$ref": "#/components/schemas/ExternalVideo"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "provider",
+          "mapping": {
+            "bilibili": "#/components/schemas/BilibiliVideo",
+            "youtube": "#/components/schemas/YouTubeVideo",
+            "file": "#/components/schemas/HostedVideo",
+            "external": "#/components/schemas/ExternalVideo"
+          }
+        },
+        "description": "平台播放器只能由受信任 provider + ID 生成；不接受任意 embed HTML 或 iframe URL。"
+      },
+      "ParagraphNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "paragraph"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Inline"
+            }
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocNode"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "content",
+          "children"
+        ],
+        "description": "段落及其子节点均须保留；renderer 不得只显示本层文本。"
+      },
+      "HeadingNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "heading"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "level": {
+            "type": "integer",
+            "enum": [
+              2,
+              3
+            ]
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Inline"
+            }
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocNode"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "level",
+          "content",
+          "children"
+        ],
+        "description": "保持当前 h2/h3 阅读层级。legacyAnchors 渲染为不改变视觉的别名锚点，保留旧链接。"
+      },
+      "ListItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Inline"
+            }
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocNode"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "content",
+          "children"
+        ],
+        "description": "内容与嵌套 children 都必须展示。"
+      },
+      "ListNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "list"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "ordered": {
+            "type": "boolean"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListItem"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "ordered",
+          "items"
+        ]
+      },
+      "TaskItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "checked": {
+            "type": "boolean"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Inline"
+            }
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocNode"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "checked",
+          "content",
+          "children"
+        ]
+      },
+      "TaskListNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "taskList"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskItem"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "items"
+        ]
+      },
+      "QuoteNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "quote"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocNode"
+            }
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Inline"
+            },
+            "description": "自身行内内容，保留原引用HTML；与独立children同时展示。"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "children"
+        ]
+      },
+      "CalloutNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "callout"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "tone": {
+            "$ref": "#/components/schemas/Tone"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "语义图标名或 emoji，不含 HTML。",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Inline"
+            }
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocNode"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "tone",
+          "icon",
+          "content",
+          "children"
+        ]
+      },
+      "DetailsNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "details"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "summary": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Inline"
+            }
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocNode"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "summary",
+          "children"
+        ]
+      },
+      "CodeNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "code"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Inline"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "language",
+          "code",
+          "caption"
+        ]
+      },
+      "ImageNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "image"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "image": {
+            "$ref": "#/components/schemas/MediaRef"
+          },
+          "caption": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Inline"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "image",
+          "caption"
+        ],
+        "description": "image.kind 必须为 image；原生 CMS 临时图片同样转换为受限 MediaRef。"
+      },
+      "TableRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Inline"
+              }
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "cells"
+        ]
+      },
+      "TableNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "table"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "hasColumnHeader": {
+            "type": "boolean"
+          },
+          "hasRowHeader": {
+            "type": "boolean"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TableRow"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "hasColumnHeader",
+          "hasRowHeader",
+          "rows"
+        ],
+        "description": "各行列数必须一致，由规范化与响应验证保证。"
+      },
+      "ColumnNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "column"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocNode"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "children"
+        ]
+      },
+      "ColumnsNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "columns"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ColumnNode"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "columns"
+        ]
+      },
+      "GroupNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "group"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocNode"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "children"
+        ],
+        "description": "已解析的同步内容等规范化分组，不携带 CMS 同步引用或 source ID。"
+      },
+      "LinkCardNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "linkCard"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "href": {
+            "$ref": "#/components/schemas/HttpUrl"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "caption": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Inline"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "href",
+          "title",
+          "description",
+          "caption"
+        ]
+      },
+      "FileNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "file"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "file": {
+            "$ref": "#/components/schemas/MediaRef"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "caption": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Inline"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "file",
+          "title",
+          "caption"
+        ],
+        "description": "PDF 与普通文件均使用稳定媒体引用；file.kind 为 pdf 或 file。"
+      },
+      "VideoNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "video"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "video": {
+            "$ref": "#/components/schemas/VideoRef"
+          },
+          "caption": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Inline"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "video",
+          "caption"
+        ]
+      },
+      "AudioNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "audio"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "audio": {
+            "$ref": "#/components/schemas/MediaRef"
+          },
+          "caption": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Inline"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "audio",
+          "caption"
+        ],
+        "description": "audio.kind 必须为 audio，不透传 CMS 临时音频源。"
+      },
+      "EquationNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "equation"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "expression": {
+            "type": "string",
+            "maxLength": 20000
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "expression"
+        ]
+      },
+      "DividerNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "divider"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ]
+      },
+      "ReferenceNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "reference"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "page",
+              "collection"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "href": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HttpUrl"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "kind",
+          "title",
+          "href"
+        ],
+        "description": "引用卡片；不自动遍历非公开子页面或数据源。"
+      },
+      "TocHintNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "tocHint"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "label"
+        ]
+      },
+      "UnsupportedNode": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/AnchorId"
+          },
+          "type": {
+            "type": "string",
+            "const": "unsupported"
+          },
+          "legacyAnchors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnchor"
+            },
+            "uniqueItems": true
+          },
+          "message": {
+            "type": "string",
+            "description": "面向读者的降级说明，不输出原始 CMS block type、properties 或内部错误。",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "message"
+        ]
+      },
+      "DocNode": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ParagraphNode"
+          },
+          {
+            "$ref": "#/components/schemas/HeadingNode"
+          },
+          {
+            "$ref": "#/components/schemas/ListNode"
+          },
+          {
+            "$ref": "#/components/schemas/TaskListNode"
+          },
+          {
+            "$ref": "#/components/schemas/QuoteNode"
+          },
+          {
+            "$ref": "#/components/schemas/CalloutNode"
+          },
+          {
+            "$ref": "#/components/schemas/DetailsNode"
+          },
+          {
+            "$ref": "#/components/schemas/CodeNode"
+          },
+          {
+            "$ref": "#/components/schemas/ImageNode"
+          },
+          {
+            "$ref": "#/components/schemas/TableNode"
+          },
+          {
+            "$ref": "#/components/schemas/ColumnsNode"
+          },
+          {
+            "$ref": "#/components/schemas/ColumnNode"
+          },
+          {
+            "$ref": "#/components/schemas/GroupNode"
+          },
+          {
+            "$ref": "#/components/schemas/LinkCardNode"
+          },
+          {
+            "$ref": "#/components/schemas/FileNode"
+          },
+          {
+            "$ref": "#/components/schemas/VideoNode"
+          },
+          {
+            "$ref": "#/components/schemas/AudioNode"
+          },
+          {
+            "$ref": "#/components/schemas/EquationNode"
+          },
+          {
+            "$ref": "#/components/schemas/DividerNode"
+          },
+          {
+            "$ref": "#/components/schemas/ReferenceNode"
+          },
+          {
+            "$ref": "#/components/schemas/TocHintNode"
+          },
+          {
+            "$ref": "#/components/schemas/UnsupportedNode"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "paragraph": "#/components/schemas/ParagraphNode",
+            "heading": "#/components/schemas/HeadingNode",
+            "list": "#/components/schemas/ListNode",
+            "taskList": "#/components/schemas/TaskListNode",
+            "quote": "#/components/schemas/QuoteNode",
+            "callout": "#/components/schemas/CalloutNode",
+            "details": "#/components/schemas/DetailsNode",
+            "code": "#/components/schemas/CodeNode",
+            "image": "#/components/schemas/ImageNode",
+            "table": "#/components/schemas/TableNode",
+            "columns": "#/components/schemas/ColumnsNode",
+            "column": "#/components/schemas/ColumnNode",
+            "group": "#/components/schemas/GroupNode",
+            "linkCard": "#/components/schemas/LinkCardNode",
+            "file": "#/components/schemas/FileNode",
+            "video": "#/components/schemas/VideoNode",
+            "audio": "#/components/schemas/AudioNode",
+            "equation": "#/components/schemas/EquationNode",
+            "divider": "#/components/schemas/DividerNode",
+            "reference": "#/components/schemas/ReferenceNode",
+            "tocHint": "#/components/schemas/TocHintNode",
+            "unsupported": "#/components/schemas/UnsupportedNode"
+          }
+        }
+      },
+      "Doc": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "1"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocNode"
+            }
+          },
+          "truncated": {
+            "type": "boolean",
+            "const": false
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "nodes",
+          "truncated"
+        ],
+        "description": "自有文档 AST。节点 id 和 legacyAnchors 在同一文档中必须全局不冲突；不得含 CMS SDK blocks、properties、签名源或 HTML。MVP 禁止静默截断，超深/超量须显式失败且不得缓存部分正文。"
+      },
+      "BlogSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PublicId"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "slug": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            },
+            "uniqueItems": true
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "featured": {
+            "type": "boolean"
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationRef"
+            },
+            "maxItems": 2
+          },
+          "type": {
+            "type": "string",
+            "const": "blog"
+          },
+          "product": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "slug",
+          "title",
+          "summary",
+          "publishedAt",
+          "updatedAt",
+          "tags",
+          "category",
+          "featured",
+          "cover",
+          "translations",
+          "type",
+          "product"
+        ]
+      },
+      "ProductSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PublicId"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "slug": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            },
+            "uniqueItems": true
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "featured": {
+            "type": "boolean"
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationRef"
+            },
+            "maxItems": 2
+          },
+          "type": {
+            "type": "string",
+            "const": "product"
+          },
+          "product": {
+            "$ref": "#/components/schemas/ProductFields"
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "slug",
+          "title",
+          "summary",
+          "publishedAt",
+          "updatedAt",
+          "tags",
+          "category",
+          "featured",
+          "cover",
+          "translations",
+          "type",
+          "product"
+        ]
+      },
+      "ContentSummary": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/BlogSummary"
+          },
+          {
+            "$ref": "#/components/schemas/ProductSummary"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "blog": "#/components/schemas/BlogSummary",
+            "product": "#/components/schemas/ProductSummary"
+          }
+        }
+      },
+      "BlogDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PublicId"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "slug": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            },
+            "uniqueItems": true
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "featured": {
+            "type": "boolean"
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationRef"
+            },
+            "maxItems": 2
+          },
+          "type": {
+            "type": "string",
+            "const": "blog"
+          },
+          "product": {
+            "type": "null"
+          },
+          "seo": {
+            "$ref": "#/components/schemas/SeoFields"
+          },
+          "document": {
+            "$ref": "#/components/schemas/Doc"
+          },
+          "toc": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TocEntry"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "slug",
+          "title",
+          "summary",
+          "publishedAt",
+          "updatedAt",
+          "tags",
+          "category",
+          "featured",
+          "cover",
+          "translations",
+          "type",
+          "product",
+          "seo",
+          "document",
+          "toc"
+        ]
+      },
+      "ProductDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PublicId"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "slug": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            },
+            "uniqueItems": true
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "featured": {
+            "type": "boolean"
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationRef"
+            },
+            "maxItems": 2
+          },
+          "type": {
+            "type": "string",
+            "const": "product"
+          },
+          "product": {
+            "$ref": "#/components/schemas/ProductFields"
+          },
+          "seo": {
+            "$ref": "#/components/schemas/SeoFields"
+          },
+          "document": {
+            "$ref": "#/components/schemas/Doc"
+          },
+          "toc": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TocEntry"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "slug",
+          "title",
+          "summary",
+          "publishedAt",
+          "updatedAt",
+          "tags",
+          "category",
+          "featured",
+          "cover",
+          "translations",
+          "type",
+          "product",
+          "seo",
+          "document",
+          "toc"
+        ]
+      },
+      "ContentDetail": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/BlogDetail"
+          },
+          {
+            "$ref": "#/components/schemas/ProductDetail"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "blog": "#/components/schemas/BlogDetail",
+            "product": "#/components/schemas/ProductDetail"
+          }
+        }
+      },
+      "JourneySummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PublicId"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "slug": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "date": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "place": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverOrientation": {
+            "type": "string",
+            "enum": [
+              "landscape",
+              "portrait",
+              "square"
+            ]
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationRef"
+            },
+            "maxItems": 2
+          },
+          "type": {
+            "$ref": "#/components/schemas/JourneyType"
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "slug",
+          "title",
+          "date",
+          "updatedAt",
+          "year",
+          "month",
+          "place",
+          "summary",
+          "cover",
+          "coverOrientation",
+          "translations",
+          "type"
+        ]
+      },
+      "PhotoRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PublicId"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "image": {
+            "$ref": "#/components/schemas/MediaRef"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "order",
+          "image"
+        ],
+        "description": "只有已发布照片。image.kind 为 image；同一图集内按 order、稳定 id 排序，不返回原始 relation IDs。"
+      },
+      "AlbumDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PublicId"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "slug": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "date": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "place": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverOrientation": {
+            "type": "string",
+            "enum": [
+              "landscape",
+              "portrait",
+              "square"
+            ]
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationRef"
+            },
+            "maxItems": 2
+          },
+          "feeling": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "shootingNote": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "seo": {
+            "$ref": "#/components/schemas/SeoFields"
+          },
+          "type": {
+            "type": "string",
+            "const": "album"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhotoRef"
+            }
+          },
+          "video": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "slug",
+          "title",
+          "date",
+          "updatedAt",
+          "year",
+          "month",
+          "place",
+          "summary",
+          "cover",
+          "coverOrientation",
+          "translations",
+          "feeling",
+          "shootingNote",
+          "seo",
+          "type",
+          "photos",
+          "video"
+        ]
+      },
+      "VlogDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PublicId"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "slug": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "date": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "place": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverOrientation": {
+            "type": "string",
+            "enum": [
+              "landscape",
+              "portrait",
+              "square"
+            ]
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationRef"
+            },
+            "maxItems": 2
+          },
+          "feeling": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "shootingNote": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "seo": {
+            "$ref": "#/components/schemas/SeoFields"
+          },
+          "type": {
+            "type": "string",
+            "const": "vlog"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhotoRef"
+            },
+            "maxItems": 0
+          },
+          "video": {
+            "$ref": "#/components/schemas/VideoRef"
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "slug",
+          "title",
+          "date",
+          "updatedAt",
+          "year",
+          "month",
+          "place",
+          "summary",
+          "cover",
+          "coverOrientation",
+          "translations",
+          "feeling",
+          "shootingNote",
+          "seo",
+          "type",
+          "photos",
+          "video"
+        ]
+      },
+      "AnimeEditDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PublicId"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "slug": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "date": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "place": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverOrientation": {
+            "type": "string",
+            "enum": [
+              "landscape",
+              "portrait",
+              "square"
+            ]
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationRef"
+            },
+            "maxItems": 2
+          },
+          "feeling": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "shootingNote": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "seo": {
+            "$ref": "#/components/schemas/SeoFields"
+          },
+          "type": {
+            "type": "string",
+            "const": "anime-edit"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhotoRef"
+            },
+            "maxItems": 0
+          },
+          "video": {
+            "$ref": "#/components/schemas/VideoRef"
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "slug",
+          "title",
+          "date",
+          "updatedAt",
+          "year",
+          "month",
+          "place",
+          "summary",
+          "cover",
+          "coverOrientation",
+          "translations",
+          "feeling",
+          "shootingNote",
+          "seo",
+          "type",
+          "photos",
+          "video"
+        ]
+      },
+      "TravelNoteDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PublicId"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "slug": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "date": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "place": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MediaRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverOrientation": {
+            "type": "string",
+            "enum": [
+              "landscape",
+              "portrait",
+              "square"
+            ]
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationRef"
+            },
+            "maxItems": 2
+          },
+          "feeling": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "shootingNote": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "seo": {
+            "$ref": "#/components/schemas/SeoFields"
+          },
+          "type": {
+            "type": "string",
+            "const": "travel-note"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhotoRef"
+            }
+          },
+          "video": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "slug",
+          "title",
+          "date",
+          "updatedAt",
+          "year",
+          "month",
+          "place",
+          "summary",
+          "cover",
+          "coverOrientation",
+          "translations",
+          "feeling",
+          "shootingNote",
+          "seo",
+          "type",
+          "photos",
+          "video"
+        ],
+        "description": "保持当前非视频按照片展示的行为；本提案不虚构已经存在 Journey 长文正文。将来支持正文需另行演进契约。"
+      },
+      "JourneyDetail": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AlbumDetail"
+          },
+          {
+            "$ref": "#/components/schemas/VlogDetail"
+          },
+          {
+            "$ref": "#/components/schemas/AnimeEditDetail"
+          },
+          {
+            "$ref": "#/components/schemas/TravelNoteDetail"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "album": "#/components/schemas/AlbumDetail",
+            "vlog": "#/components/schemas/VlogDetail",
+            "anime-edit": "#/components/schemas/AnimeEditDetail",
+            "travel-note": "#/components/schemas/TravelNoteDetail"
+          }
+        }
+      },
+      "AboutProfile": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PublicId"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "headline": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "subheadline": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "intro": {
+            "type": "string",
+            "maxLength": 20000
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "headline",
+          "subheadline",
+          "intro"
+        ]
+      },
+      "AboutTimelineItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PublicId"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "periodStart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "periodEnd": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "tone": {
+            "$ref": "#/components/schemas/Tone"
+          },
+          "itemType": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "place": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "periodStart",
+          "periodEnd",
+          "description",
+          "tone",
+          "itemType",
+          "place"
+        ]
+      },
+      "AboutHighlight": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/PublicId"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "periodStart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "periodEnd": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "tone": {
+            "$ref": "#/components/schemas/Tone"
+          },
+          "itemType": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "periodStart",
+          "periodEnd",
+          "description",
+          "tone",
+          "itemType"
+        ]
+      },
+      "AboutData": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AboutProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AboutTimelineItem"
+            }
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AboutHighlight"
+            }
+          },
+          "seo": {
+            "$ref": "#/components/schemas/SeoFields"
+          }
+        },
+        "required": [
+          "locale",
+          "profile",
+          "timeline",
+          "highlights",
+          "seo"
+        ],
+        "description": "头像、固定社交链接及界面文案初期仍由 web 管理；不把前端固定配置假称为已有 CMS 字段。"
+      },
+      "RouteEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "blog",
+              "product",
+              "journey"
+            ]
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "slug": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationRef"
+            },
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "type",
+          "locale",
+          "slug",
+          "updatedAt",
+          "translations"
+        ],
+        "description": "仅已发布动态路由。API 不返回部署相关 canonical 主机名或草稿；web 补首页和固定栏目页。"
+      },
+      "ValidationIssue": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ]
+      },
+      "ValidationDetails": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "validation"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssue"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "type",
+          "issues"
+        ]
+      },
+      "CursorDetails": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "cursor"
+          },
+          "currentRevision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        },
+        "required": [
+          "type",
+          "currentRevision"
+        ],
+        "description": "游标快照已不再可用，调用方清空 cursor 后重取；不得混合两个快照页。"
+      },
+      "InvalidationFailure": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "invalidation"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "apiStage": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "invalidated",
+              "verified"
+            ]
+          },
+          "webStage": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "failed",
+              "acknowledged"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "eventId",
+          "apiStage",
+          "webStage"
+        ],
+        "description": "内容已提交与缓存阶段分开表达；投递失败只重试事件，不能自动重发 CMS 正文。"
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "VALIDATION_ERROR",
+          "CONTENT_NOT_FOUND",
+          "ASSET_NOT_FOUND",
+          "UNAUTHORIZED",
+          "FORBIDDEN",
+          "CURSOR_INVALID",
+          "CURSOR_EXPIRED",
+          "RATE_LIMITED",
+          "UPSTREAM_UNAVAILABLE",
+          "UPSTREAM_TIMEOUT",
+          "CONFIGURATION_ERROR",
+          "DOCUMENT_INVALID",
+          "MEDIA_UNAVAILABLE",
+          "MEDIA_TOO_LARGE",
+          "UNSUPPORTED_MEDIA_TYPE",
+          "RANGE_NOT_SATISFIABLE",
+          "INVALIDATION_INCOMPLETE",
+          "EVENT_CONFLICT",
+          "EVENT_SIGNATURE_INVALID",
+          "EVENT_REPLAY_REJECTED",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "$ref": "#/components/schemas/ErrorCode"
+              },
+              "message": {
+                "type": "string",
+                "description": "稳定、可公开的简短说明，不含 SDK stack、token、内部路径或临时 URL。",
+                "maxLength": 2000
+              },
+              "requestId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "details": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ValidationDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CursorDetails"
+                  },
+                  {
+                    "$ref": "#/components/schemas/InvalidationFailure"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "requestId",
+              "retryable"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "ContentChangeResource": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ContentType"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "slug": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "previousSlug": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Slug"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "locale",
+          "slug"
+        ],
+        "description": "slug 改变时必须提供 previousSlug，清旧路径和旧索引。"
+      },
+      "JourneyChangeResource": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "journey"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "slug": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "previousSlug": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Slug"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "locale",
+          "slug"
+        ]
+      },
+      "AboutChangeResource": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "about"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          }
+        },
+        "required": [
+          "type",
+          "locale"
+        ]
+      },
+      "ContentScopeChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "description": "发布事件稳定 ID；同一事件重投保留此值。",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "update",
+              "unpublish",
+              "refresh"
+            ]
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "const": "content"
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentChangeResource"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "eventId",
+          "occurredAt",
+          "action",
+          "scope",
+          "resources"
+        ],
+        "description": "只描述业务资源，不接受任意 Next cache tag、远程回调 URL 或任意路径注入。revision 可省略；存在时用于验证期望版本。"
+      },
+      "JourneyScopeChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "description": "发布事件稳定 ID；同一事件重投保留此值。",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "update",
+              "unpublish",
+              "refresh"
+            ]
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "const": "journey"
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JourneyChangeResource"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "eventId",
+          "occurredAt",
+          "action",
+          "scope",
+          "resources"
+        ],
+        "description": "只描述业务资源，不接受任意 Next cache tag、远程回调 URL 或任意路径注入。revision 可省略；存在时用于验证期望版本。"
+      },
+      "AboutScopeChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "description": "发布事件稳定 ID；同一事件重投保留此值。",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "update",
+              "unpublish",
+              "refresh"
+            ]
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "const": "about"
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AboutChangeResource"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "eventId",
+          "occurredAt",
+          "action",
+          "scope",
+          "resources"
+        ],
+        "description": "只描述业务资源，不接受任意 Next cache tag、远程回调 URL 或任意路径注入。revision 可省略；存在时用于验证期望版本。"
+      },
+      "AllScopeChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "description": "发布事件稳定 ID；同一事件重投保留此值。",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "action": {
+            "type": "string",
+            "const": "refresh"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "const": "all"
+          }
+        },
+        "required": [
+          "eventId",
+          "occurredAt",
+          "action",
+          "scope"
+        ],
+        "description": "全量刷新必须显式 scope=all；非法 JSON/空 body 不能隐式扩大刷新范围。"
+      },
+      "ContentChangeEvent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ContentScopeChange"
+          },
+          {
+            "$ref": "#/components/schemas/JourneyScopeChange"
+          },
+          {
+            "$ref": "#/components/schemas/AboutScopeChange"
+          },
+          {
+            "$ref": "#/components/schemas/AllScopeChange"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "scope",
+          "mapping": {
+            "content": "#/components/schemas/ContentScopeChange",
+            "journey": "#/components/schemas/JourneyScopeChange",
+            "about": "#/components/schemas/AboutScopeChange",
+            "all": "#/components/schemas/AllScopeChange"
+          }
+        }
+      },
+      "WebCacheEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/ContentChangeEvent"
+          },
+          "apiRevision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "apiAppliedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "required": [
+          "event",
+          "apiRevision",
+          "apiAppliedAt"
+        ],
+        "description": "API 已完成失效和目标版本可读验证后签发。web 必须校验原始 body 签名与时效，按业务依赖生成自己的 tags/paths。"
+      },
+      "ContentChangeReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "const": "applied"
+          },
+          "apiStage": {
+            "type": "string",
+            "const": "verified"
+          },
+          "webStage": {
+            "type": "string",
+            "const": "acknowledged"
+          },
+          "appliedRevision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "webAcknowledgedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "prewarmed": {
+            "type": "boolean",
+            "const": false
+          }
+        },
+        "required": [
+          "eventId",
+          "status",
+          "apiStage",
+          "webStage",
+          "appliedRevision",
+          "webAcknowledgedAt",
+          "prewarmed"
+        ],
+        "description": "仅两端失效调用均确认后成功。prewarmed=false 明确不承诺所有页面生成完成或所有访客已看到更新。"
+      },
+      "WebCacheReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "const": "invalidated"
+          },
+          "apiRevision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "invalidatedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^/(?!/)[^\\u0000-\\u001F]*$"
+            },
+            "uniqueItems": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "uniqueItems": true
+          },
+          "prewarmed": {
+            "type": "boolean",
+            "const": false
+          }
+        },
+        "required": [
+          "eventId",
+          "status",
+          "apiRevision",
+          "invalidatedAt",
+          "paths",
+          "tags",
+          "prewarmed"
+        ],
+        "description": "只证明本 web 部署已执行缓存失效调用；不是集群外 CDN purge 或浏览器 Router Cache 清空证明。"
+      },
+      "ContentListResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ContentSummary"
+                }
+              },
+              "page": {
+                "$ref": "#/components/schemas/Page"
+              },
+              "facets": {
+                "$ref": "#/components/schemas/ContentFacets"
+              }
+            },
+            "required": [
+              "items",
+              "page",
+              "facets"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/RequestMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "ContentDetailResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ContentDetail"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/RequestMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "JourneyListResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/JourneySummary"
+                }
+              },
+              "page": {
+                "$ref": "#/components/schemas/Page"
+              },
+              "facets": {
+                "$ref": "#/components/schemas/JourneyFacets"
+              }
+            },
+            "required": [
+              "items",
+              "page",
+              "facets"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/RequestMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "JourneyDetailResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/JourneyDetail"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/RequestMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "AboutResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AboutData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/RequestMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "RouteIndexResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RouteEntry"
+                }
+              },
+              "page": {
+                "$ref": "#/components/schemas/Page"
+              }
+            },
+            "required": [
+              "items",
+              "page"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/RequestMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "description": "所有分页属于同一索引 revision；SSG/sitemap 必须读完，不允许失败后回落空索引。"
+      },
+      "ContentChangeResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ContentChangeReceipt"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/RequestMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "WebCacheResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/WebCacheReceipt"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/RequestMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "PublicMediaUrl": {
+        "description": "An HTTPS URL or a site-relative public asset path. Notion media inputs remain HTTPS-only.",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/HttpsUrl"
+          },
+          {
+            "type": "string",
+            "pattern": "^/(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9/_~.-]+$"
+          },
+          {
+            "type": "string",
+            "pattern": "^/api/notion-image\\?assetId=asset_[a-f0-9]{48}$"
+          }
+        ]
+      }
+    }
+  },
+  "x-status": "single-nextjs-deployment-internal-model-contract",
+  "x-active-web-compatibility-operations": [
+    "GET /api/posts",
+    "GET /api/products",
+    "GET /api/notion-image",
+    "POST /api/revalidate"
+  ]
+}

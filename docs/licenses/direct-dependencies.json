@@ -1,0 +1,80 @@
+[
+  {
+    "name": "@notionhq/client",
+    "version": "5.22.0",
+    "license": "MIT",
+    "notice": "notionhq-client-LICENSE"
+  },
+  {
+    "name": "next",
+    "version": "15.5.29",
+    "license": "MIT",
+    "notice": "next-license.md"
+  },
+  {
+    "name": "next-intl",
+    "version": "4.17.2",
+    "license": "MIT",
+    "notice": "next-intl-LICENSE"
+  },
+  {
+    "name": "react",
+    "version": "19.1.0",
+    "license": "MIT",
+    "notice": "react-LICENSE"
+  },
+  {
+    "name": "react-dom",
+    "version": "19.1.0",
+    "license": "MIT",
+    "notice": "react-dom-LICENSE"
+  },
+  {
+    "name": "react-photo-album",
+    "version": "3.6.2",
+    "license": "MIT",
+    "notice": "react-photo-album-LICENSE"
+  },
+  {
+    "name": "yet-another-react-lightbox",
+    "version": "3.33.0",
+    "license": "MIT",
+    "notice": "yet-another-react-lightbox-LICENSE"
+  },
+  {
+    "name": "@tryfabric/martian",
+    "version": "1.2.4",
+    "license": "ISC",
+    "notice": "tryfabric-martian-LICENSE"
+  },
+  {
+    "name": "ali-oss",
+    "version": "6.23.0",
+    "license": "MIT",
+    "notice": "ali-oss-LICENSE"
+  },
+  {
+    "name": "@fontsource-variable/newsreader",
+    "version": "5.2.10",
+    "license": "OFL-1.1",
+    "notice": "newsreader-OFL.txt"
+  },
+  {
+    "name": "@fontsource-variable/noto-sans-sc",
+    "version": "5.2.10",
+    "license": "OFL-1.1",
+    "notice": "noto-sans-sc-OFL.txt"
+  },
+  {
+    "name": "@fontsource-variable/noto-serif-sc",
+    "version": "5.2.10",
+    "license": "OFL-1.1",
+    "notice": "noto-serif-sc-OFL.txt"
+  },
+  {
+    "name": "@fontsource-variable/spline-sans-mono",
+    "version": "5.2.8",
+    "license": "OFL-1.1",
+    "notice": "spline-sans-mono-OFL.txt"
+  }
+]

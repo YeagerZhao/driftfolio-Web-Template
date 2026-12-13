@@ -1,0 +1,68 @@
+{
+  "name": "notion-site-starter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A minimal self-hosted Notion content site in one Next.js application.",
+  "scripts": {
+    "dev": "node scripts/run-web.mjs dev",
+    "build": "npm run build:contracts && node scripts/run-web.mjs build",
+    "start": "node scripts/run-web.mjs start",
+    "build:contracts": "npm run build --workspace @notion-site/contracts",
+    "typecheck": "tsc --noEmit --incremental false",
+    "lint": "eslint src scripts tools tests packages --no-warn-ignored",
+    "test": "npm run build:contracts && node --experimental-strip-types --test tests/*.test.mjs packages/contracts/tests/*.test.mjs",
+    "check": "npm run build:contracts && npm run typecheck && node --experimental-strip-types --test tests/*.test.mjs packages/contracts/tests/*.test.mjs && npm run verify:architecture && npm run verify:distribution",
+    "verify:architecture": "node scripts/verify-separation-architecture.mjs",
+    "verify:distribution": "node scripts/verify-distribution.mjs",
+    "check:notion": "node tools/notion/check.mjs",
+    "setup:notion": "node tools/notion/setup.mjs",
+    "seed:notion": "node tools/notion/seed.mjs",
+    "publish:content": "node SKILLS/publish-blog-product/publish-content.mjs",
+    "revalidate:site": "node SKILLS/operations/revalidate-site.mjs",
+    "predev": "npm run build:contracts",
+    "verify:smoke": "node scripts/verify-smoke.mjs",
+    "core:manifest": "node scripts/update-core-manifest.mjs",
+    "sync:core": "node scripts/sync-core.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/newsreader": "5.2.10",
+    "@fontsource-variable/noto-sans-sc": "5.2.10",
+    "@fontsource-variable/noto-serif-sc": "5.2.10",
+    "@fontsource-variable/spline-sans-mono": "5.2.8",
+    "@notion-site/contracts": "*",
+    "@notionhq/client": "5.22.0",
+    "next": "15.5.29",
+    "next-intl": "4.17.2",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-photo-album": "3.6.2",
+    "yet-another-react-lightbox": "3.33.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "@tryfabric/martian": "1.2.4",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.29",
+    "sharp": "0.35.5",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "workspaces": [
+    "packages/contracts",
+    "tools/publishing"
+  ],
+  "engines": {
+    "node": "24.x"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "8.5.35"
+    },
+    "katex": "0.19.1"
+  },
+  "license": "MIT"
+}

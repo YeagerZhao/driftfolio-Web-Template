@@ -1,0 +1,163 @@
+{
+  "template": "notion-site-starter",
+  "templateVersion": "0.1.0",
+  "adoptionRequired": true,
+  "files": [
+    {
+      "path": "packages/contracts/package.json",
+      "sha256": "fddd57dcc39119a26a031c7a780089d9b4fda61e0a54cde790abbc6eaca234a9"
+    },
+    {
+      "path": "packages/contracts/schema/content.openapi.json",
+      "sha256": "3e8d3552d678b4f4d94c5d640787957c06a018c395c5a67c8897d6f871b39882"
+    },
+    {
+      "path": "packages/contracts/src/document.ts",
+      "sha256": "27be7ca72d0b8ebdb986d9410eb96dfe197b979419ec425b87e86e9fc6b486f4"
+    },
+    {
+      "path": "packages/contracts/src/index.ts",
+      "sha256": "f8dd12f14e4b8c3b483a75010425336f388f29cdc2effe36bb1da388e0c5abad"
+    },
+    {
+      "path": "packages/contracts/src/schema-runtime.ts",
+      "sha256": "f3973c7ea6d79f23360cb73511f8afef7f7b343a795670848599aa1d565fb4fa"
+    },
+    {
+      "path": "packages/contracts/src/schemas.ts",
+      "sha256": "8592bb73143c97417edc916ed7e0b86d01476ad4ace0bda1f94b2aa1b21d32a1"
+    },
+    {
+      "path": "packages/contracts/src/types.ts",
+      "sha256": "635f79ffd0cb9bfde0caaf241658e0306663558e0e41f1f65087b00366ea2f8e"
+    },
+    {
+      "path": "packages/contracts/src/validation.ts",
+      "sha256": "1ba2797d9d35fec184e9f5c4234bcb961894df18d48beef5f4bad4906ce882dc"
+    },
+    {
+      "path": "packages/contracts/tsconfig.json",
+      "sha256": "76e2299162f5ad112cdad2d7676bd480fa9830205f38ff248f6f95255a9a2b6e"
+    },
+    {
+      "path": "src/server/cache/index.ts",
+      "sha256": "3f6e3806bd9e9f34550d6bdcb5f526060a5c14a42b27aa40ecf2fd5d5a2e6193"
+    },
+    {
+      "path": "src/server/cache/revalidate.ts",
+      "sha256": "511006c97b13ebf03b7f8c07b9195ef0acd51e00e4e0bdfd9c8f124df3d146ff"
+    },
+    {
+      "path": "src/server/cache/scope.ts",
+      "sha256": "1140bd65890e9cf37cc8e6e3e4acab05beae4f97456704a52f24f158f632d7d1"
+    },
+    {
+      "path": "src/server/cache/tags.ts",
+      "sha256": "7b301c9638fee20d991608b5be34db7c397e401edf4e070d969c9ecd64f3ac8c"
+    },
+    {
+      "path": "src/server/content/client.ts",
+      "sha256": "ec68849e121dd46b26ef22e24a8a315db618915b2a4ecb5de21258732ec4b522"
+    },
+    {
+      "path": "src/server/content/gallery-core.ts",
+      "sha256": "600dcab439e44a4d9d8abfa71abcc30ecdce995990647edc4fc27faf8a47e6ba"
+    },
+    {
+      "path": "src/server/content/gallery-http.ts",
+      "sha256": "4d7a9e74ebc2c7d5501555f06167f6a38f9220e7c9b9effd2f6f97fa1696165b"
+    },
+    {
+      "path": "src/server/content/gallery-metadata-index.ts",
+      "sha256": "89934eeb508fe48bc9f49559469e7479776cc2087641dde04d86605047509d01"
+    },
+    {
+      "path": "src/server/content/gallery-metadata.ts",
+      "sha256": "f48c12d87e5708d4eb9a94c7b3d0c77c6cda9913cc9afa290376cc9fe0107c52"
+    },
+    {
+      "path": "src/server/content/gallery-preview-index.ts",
+      "sha256": "9352726f575a13d72bd509c24f25f923a604581e9eb2277114a6e387892ffd49"
+    },
+    {
+      "path": "src/server/content/mappers.ts",
+      "sha256": "bd25c6e4b576fa908a14383b7e66ed1d89b4700eee7a4634940aca59143c3982"
+    },
+    {
+      "path": "src/server/content/models.ts",
+      "sha256": "45b285cea67a2267bd8feae3b59363aa3d12928fa7f70ca6a36a4f08f2bb0df2"
+    },
+    {
+      "path": "src/server/content/normalize.ts",
+      "sha256": "2c6114fc5bf769ddac5bfc83d31f8aca966275779cd1428910c185993ef1d5bb"
+    },
+    {
+      "path": "src/server/content/source-types.ts",
+      "sha256": "db01316985875654f4020c68626b3df69d16b72f5682da05d2435f129044f16b"
+    },
+    {
+      "path": "src/server/images/notion-image-proxy.ts",
+      "sha256": "7f0f9fb6403a04ed7c179f2d0a97373ce9901a4fa9aa152fe03881301fd10c2e"
+    },
+    {
+      "path": "src/server/images/resources.ts",
+      "sha256": "07b2382d96f51ebc3de4830dad0d10f6bd5f5a5df6579dc69eb7f9c1316a0771"
+    },
+    {
+      "path": "src/server/images/transport.ts",
+      "sha256": "6b6dfbb745bfa5d79d111748c1c9632fde8c31ad7084ddc3c76e5911b62cd770"
+    },
+    {
+      "path": "src/server/notion/about.queries.ts",
+      "sha256": "9d6882e5eac71d372a17acde5830f748694d62488405d05d7b2f6ca6ecbe732f"
+    },
+    {
+      "path": "src/server/notion/blog.queries.ts",
+      "sha256": "4479d9d632b184d484cf03fcf240f1bb7765c360e51793f0943a24517d1b7b4e"
+    },
+    {
+      "path": "src/server/notion/cache-key.ts",
+      "sha256": "4679b05659523c79471a38b1fc1e5611cc137e465db2be84dce6fd8a56089fd8"
+    },
+    {
+      "path": "src/server/notion/client.ts",
+      "sha256": "7fce390d91391d9a705734bdfc4904e60312ac8d9b47dcfbdb8a62283c29bc10"
+    },
+    {
+      "path": "src/server/notion/config.ts",
+      "sha256": "7a8f983ae4553ee15abe75524c2cbb43eaf1ec5632afb62a0346d71450fbac17"
+    },
+    {
+      "path": "src/server/notion/content.queries.ts",
+      "sha256": "812f13b763bb1507d256112a86b0976c8de7e63cbfa699ceec18d20f20697a7b"
+    },
+    {
+      "path": "src/server/notion/index.ts",
+      "sha256": "92ebee594e58bef49b37fe08d5af612a81f0a73bdb7c7e5bc3b161d9d4381646"
+    },
+    {
+      "path": "src/server/notion/journey.queries.ts",
+      "sha256": "54784b4bcb382a6edc812c74f0041ffdfccea39e58af5f45f09b3b845d3c86ef"
+    },
+    {
+      "path": "src/server/notion/mappers.ts",
+      "sha256": "d8fef861064988c671a4d7d9cee4c88eaeacb35ea62ba498b7ff1022b186b8b8"
+    },
+    {
+      "path": "src/server/notion/page-content.ts",
+      "sha256": "baddfdc53567f2b80dcd023aea507ad21974ee8fb7aaf05857a0654d2cef1ebe"
+    },
+    {
+      "path": "src/server/notion/pagination.ts",
+      "sha256": "650282d41a3033ac4646c1a3137ba7f35a8ae547b2de4dd6b5cd0d786a6aa795"
+    },
+    {
+      "path": "src/server/notion/product.queries.ts",
+      "sha256": "01b75c8f0fdbc6711298c0c3d98ba3633f25e707cb727cf544981b44812238b5"
+    },
+    {
+      "path": "src/server/notion/types.ts",
+      "sha256": "75c2d351c3e5e8cf3bc27bbc02455f7894530bcc9aba687e44ca0899db4a8b3f"
+    }
+  ]
+}

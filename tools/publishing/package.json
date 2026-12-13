@@ -1,0 +1,10 @@
+{
+  "name": "@notion-site/publishing",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Optional local Markdown publishing and OSS upload dependencies.",
+  "dependencies": {
+    "@notionhq/client": "5.22.0",
+    "ali-oss": "6.23.0"
+  }
+}
