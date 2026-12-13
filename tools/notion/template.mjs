@@ -6,8 +6,8 @@ import { applySetup } from "./setup.mjs";
 import { seedExamples } from "./seed.mjs";
 import { buildTemplateGuide, viewPresets } from "./template-content.mjs";
 
-const repoUrl = "https://github.com/YeagerZhao/notion-site-starter";
-const media = "https://raw.githubusercontent.com/YeagerZhao/notion-site-starter/main/docs/media/";
+const repoUrl = "https://github.com/YeagerZhao/driftfolio-Web-Template";
+const media = "https://raw.githubusercontent.com/YeagerZhao/driftfolio-Web-Template/main/docs/media/";
 const illustration = file => media + path.basename(file, ".svg") + ".png";
 
 export function templateExamples() {
@@ -26,7 +26,7 @@ export async function createTemplate(notion, parentId) {
   }
   const page = await notion.pages.create({
     parent: { type: "page_id", page_id: parentId },
-    properties: { title: { title: [{ type: "text", text: { content: "Coastline · CMS" } }] } },
+    properties: { title: { title: [{ type: "text", text: { content: "driftfolio-cms" } }] } },
     cover: { type: "external", external: { url: illustration("coast.svg") } },
     children: buildTemplateGuide({ repoUrl }),
   });

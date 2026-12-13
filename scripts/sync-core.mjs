@@ -10,7 +10,7 @@ const target=path.resolve(targetArg);
 if(target===root)throw Error("Source and consumer must be different directories");
 let consumer;
 try{consumer=JSON.parse(await fs.readFile(path.join(target,".notion-site-consumer.json"),"utf8"));}catch{throw Error("Consumer must first complete the adoption guide and provide .notion-site-consumer.json");}
-if(consumer.template!=="notion-site-starter"||consumer.configVersion!==1)throw Error("Consumer configuration is not compatible");
+if(![manifest.template,"notion-site-starter"].includes(consumer.template)||consumer.configVersion!==1)throw Error("Consumer configuration is not compatible");
 const changes=[], conflicts=[];
 for(const record of manifest.files){
  if(!/^(src\/server\/|packages\/contracts\/)/.test(record.path)||record.path.includes("..")||record.path.includes("\\"))throw Error("Unsafe core manifest path");
@@ -24,6 +24,7 @@ for(const record of manifest.files){
 if(conflicts.length)throw Error("Locally changed or unadopted core files require review: " + conflicts.join(", "));
 if(args.includes("--apply")){
  for(const change of changes){await fs.mkdir(path.dirname(change.destination),{recursive:true});await fs.copyFile(change.source,change.destination);}
+ consumer.template=manifest.template;
  consumer.templateVersion=manifest.templateVersion;
  consumer.coreHashes=Object.fromEntries(manifest.files.map(record=>[record.path,record.sha256]));
  await fs.writeFile(path.join(target,".notion-site-consumer.json"),JSON.stringify(consumer,null,2)+"\n");

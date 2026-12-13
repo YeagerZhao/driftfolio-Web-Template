@@ -1,6 +1,6 @@
-# Notion Site Starter
+# Driftfolio Web Template
 
-[English](README.en.md) · [连接 Notion](docs/deployment.md) · [更换主题](docs/customization.md) · [MIT](LICENSE)
+[预览 Notion 模板](https://yeagerzhao.notion.site/driftfolio-cms) · [English](README.en.md) · [连接 Notion](docs/deployment.md) · [更换主题](docs/customization.md) · [MIT](LICENSE)
 
 Coastline 提供全屏分层插画、透明导航、纸张质感、双栏阅读与时间轴。用 Notion 管理文章、项目、旅程和个人介绍。一个 Next.js 应用提供中英文页面、文章目录、项目搜索和按月浏览的影像馆。
 
@@ -10,12 +10,12 @@ Coastline 提供全屏分层插画、透明导航、纸张质感、双栏阅读�
 
 | 目标 | 入口 | 需要准备 |
 | --- | --- | --- |
-| 先看看 Coastline | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter) | 无需 Notion 密钥 |
-| 发布自己的内容 | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter%2Fblob%2Fmain%2Fdocs%2Fdeployment.md) | 自己的 Notion 连接和副本链接 |
+| 先看看 Coastline | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fdriftfolio-Web-Template) | 无需 Notion 密钥 |
+| 发布自己的内容 | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fdriftfolio-Web-Template&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fdriftfolio-Web-Template%2Fblob%2Fmain%2Fdocs%2Fdeployment.md) | 自己的 Notion 连接和副本链接 |
 
 ## 从 Notion 到 Vercel
 
-1. [准备独立的四库模板](docs/deployment.md#准备工作区)。已有模板副本可直接使用。也可以在空白页运行 `npm run template:notion -- --apply`，自动生成入门指南、四库、11 个编辑视图、33 条示例和配图。
+1. 打开 [driftfolio-cms 公开预览](https://yeagerzhao.notion.site/driftfolio-cms)，点击右上角的双页图标「复制」，登录后选择自己的工作区。[核对副本中的四个库](docs/deployment.md#准备工作区)。也可以在空白页运行 `npm run template:notion -- --apply`，自动生成入门指南、四库、11 个编辑视图、33 条示例和配图。
 2. 创建只读 Notion 内部连接。在副本父页的「••• → 连接」添加它，复制**自己副本的页面链接**。
 3. 点击第二个部署按钮，创建自己的代码仓库。在 Vercel 填入 `NOTION_API_KEY` 和 `NOTION_CMS_PARENT_PAGE_ID`，确认 `CONTENT_SOURCE=notion`。
 4. 点击 Deploy。构建自动识别 Content、Journey、JourneyPhoto 和 About，检查字段与相册关联。Vercel 自动提供生产域名。

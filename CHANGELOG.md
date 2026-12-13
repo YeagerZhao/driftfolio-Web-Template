@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Rename the project to Driftfolio Web Template and link the public driftfolio-cms preview.
+- Update both Vercel deployment paths and all Notion illustration URLs.
+
 ## 0.1.0
 
 - Include layered scroll scenes, floating navigation, paper surfaces, reading rails and a timeline.

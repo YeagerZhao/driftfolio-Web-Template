@@ -1,5 +1,5 @@
 {
-  "template": "notion-site-starter",
+  "template": "driftfolio-Web-Template",
   "templateVersion": "0.1.0",
   "adoptionRequired": true,
   "files": [
@@ -105,7 +105,7 @@
     },
     {
       "path": "src/server/images/transport.ts",
-      "sha256": "6b6dfbb745bfa5d79d111748c1c9632fde8c31ad7084ddc3c76e5911b62cd770"
+      "sha256": "1f4b9522b8dad6637bd87c745e791e09f25ba4c1ab9befd2b9a937c301bab12f"
     },
     {
       "path": "src/server/notion/about.queries.ts",

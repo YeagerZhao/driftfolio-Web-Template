@@ -25,7 +25,7 @@ export const secureMediaTransport:MediaTransport=async(url,range,timeoutMs)=>{
   const chosen=addresses[0];
   return new Promise<Response>((resolve,reject)=>{
     const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),timeoutMs);
-    const request=httpsRequest(url,{signal:abort.signal,family:chosen.family,lookup:(_host,_options,callback)=>callback(null,chosen.address,chosen.family),headers:{"User-Agent":"NotionSiteStarter/1",...(range?{Range:range}:{})}},incoming=>{
+    const request=httpsRequest(url,{signal:abort.signal,family:chosen.family,lookup:(_host,_options,callback)=>callback(null,chosen.address,chosen.family),headers:{"User-Agent":"Driftfolio/1",...(range?{Range:range}:{})}},incoming=>{
       incoming.once("end",()=>clearTimeout(timer));incoming.once("close",()=>clearTimeout(timer));
       const headers=new Headers();for(const[name,value]of Object.entries(incoming.headers))if(value!==undefined)headers.set(name,Array.isArray(value)?value.join(", "):value);
       resolve(new Response(Readable.toWeb(incoming) as ReadableStream<Uint8Array>,{status:incoming.statusCode || 502,headers}));

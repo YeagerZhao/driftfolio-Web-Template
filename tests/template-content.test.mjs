@@ -6,7 +6,7 @@ import { schemaDefinitions } from "../tools/notion/schema.mjs";
 const sourceProperties = name => Object.fromEntries(Object.entries(schemaDefinitions("new-journey-source")[name]).map(([key, value]) => [key, { id: key === "Title" || key === "Name" ? "title" : "property-" + key, type: Object.keys(value)[0], ...value }]));
 
 test("template guide is self-contained, deployable and valid for one block append", () => {
-  const blocks = buildTemplateGuide({ repoUrl: "https://github.com/example/notion-site-starter", templateVersion: "0.1.0" });
+  const blocks = buildTemplateGuide({ repoUrl: "https://github.com/example/driftfolio-Web-Template", templateVersion: "0.1.0" });
   assert.ok(blocks.length > 20 && blocks.length <= 100);
   for (const item of blocks) {
     assert.equal(item.object, "block");
@@ -22,7 +22,7 @@ test("template guide is self-contained, deployable and valid for one block appen
   const guide = JSON.stringify(blocks);
   for (const key of ["Content", "Journey", "JourneyPhoto", "About", "how-it-works", "connect-notion", "publish-content", "make-it-yours", "deploy-and-maintain", "data source ID", "NOTION_CMS_PARENT_PAGE_ID", "MIT", "https://vercel.com/new/clone?", "Published", "S/M/L"]) assert.ok(guide.includes(key), key);
   assert.match(guide, /不会把 Notion 页面本身变成公开页面/);
-  assert.equal(blocks.at(-1).paragraph.rich_text[0].text.link.url, "https://github.com/example/notion-site-starter");
+  assert.equal(blocks.at(-1).paragraph.rich_text[0].text.link.url, "https://github.com/example/driftfolio-Web-Template");
 });
 
 test("template guide does not invent a repository or accept credentials in links", () => {

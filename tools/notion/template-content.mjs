@@ -24,7 +24,7 @@ export function buildTemplateGuide({ repoUrl, templateVersion = "0.1.0" } = {}) 
     repoUrl = url.toString();
   }
   const blocks = [
-    { object: "block", type: "heading_1", heading_1: { rich_text: rich("Notion Site Starter · CMS 模板") } },
+    { object: "block", type: "heading_1", heading_1: { rich_text: rich("driftfolio-cms") } },
     paragraph("在 Notion 写作，用一个 Next.js 项目展示文章、项目、旅程和个人介绍。所有演示文字与媒体都可以替换。Write in Notion; make the site your own."),
     paragraph("Coastline · 模板版本 " + templateVersion + " · CMS schema " + CMS_SCHEMA_VERSION + " · Notion API " + NOTION_API_VERSION + "。本页和示例不包含作者 Token；也不要在这里填写你自己的 Token。"),
     heading("先从这里开始"),

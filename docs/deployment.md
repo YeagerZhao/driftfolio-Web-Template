@@ -1,10 +1,10 @@
 # 复制 Notion 模板并部署
 
-[无密钥演示](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter) · [连接自己的副本部署](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter%2Fblob%2Fmain%2Fdocs%2Fdeployment.md)
+[无密钥演示](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fdriftfolio-Web-Template) · [连接自己的副本部署](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fdriftfolio-Web-Template&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fdriftfolio-Web-Template%2Fblob%2Fmain%2Fdocs%2Fdeployment.md)
 
 ## 准备工作区
 
-有模板页面时，点击右上角「复制」，在自己的工作区选择目标位置。打开副本，确认下面四个库都是副本的直接子页面，保留英文库名。检查 JourneyPhoto 的 Journey 关联是否指向副本里的 Journey。
+打开 [driftfolio-cms](https://yeagerzhao.notion.site/driftfolio-cms)，点击右上角的双页图标「复制」（Duplicate），登录 Notion 并选择自己的工作区。打开副本，确认下面四个库都是副本的直接子页面，保留英文库名。检查 JourneyPhoto 的 Journey 关联是否指向副本里的 Journey。
 
 | 库 | 功能 | 完整演示记录数 |
 | --- | --- | ---: |
@@ -26,7 +26,7 @@ npm run template:notion
 npm run template:notion -- --apply
 ```
 
-4. 记录命令输出的 **Coastline · CMS 新页面链接**。后续连接、部署都使用这个新链接，勿使用外层空白页。所有示例的 Published 已开启。操作中断时保留输出的页面地址，检查已经创建的库再决定是否从新空白页开始。
+4. 记录命令输出的 **driftfolio-cms 新页面链接**。后续连接、部署都使用这个新链接，勿使用外层空白页。所有示例的 Published 已开启。操作中断时保留输出的页面地址，检查已经创建的库再决定是否从新空白页开始。
 
 ## 授权副本
 
@@ -36,7 +36,7 @@ npm run template:notion -- --apply
 
 ## 部署网站
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter%2Fblob%2Fmain%2Fdocs%2Fdeployment.md)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fdriftfolio-Web-Template&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fdriftfolio-Web-Template%2Fblob%2Fmain%2Fdocs%2Fdeployment.md)
 
 登录 Vercel，选择个人 Git 账号和新仓库名，确认以下三项，点击 Deploy。
 

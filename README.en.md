@@ -1,17 +1,17 @@
-# Notion Site Starter
+# Driftfolio Web Template
 
-[中文说明](README.md) · [MIT](LICENSE)
+[Preview the Notion template](https://yeagerzhao.notion.site/driftfolio-cms) · [中文说明](README.md) · [MIT](LICENSE)
 
 Publish a bilingual personal site with writing, projects, a monthly gallery and an About page. Coastline is the default theme.
 
 ![Coastline](docs/media/coast.png)
 
-- [Deploy a demo without credentials](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter)
-- [Deploy with your own Notion copy](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fnotion-site-starter%2Fblob%2Fmain%2Fdocs%2Fdeployment.md)
+- [Deploy a demo without credentials](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fdriftfolio-Web-Template)
+- [Deploy with your own Notion copy](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fdriftfolio-Web-Template&env=CONTENT_SOURCE,NOTION_API_KEY,NOTION_CMS_PARENT_PAGE_ID&envDefaults=%7B%22CONTENT_SOURCE%22%3A%22notion%22%7D&envLink=https%3A%2F%2Fgithub.com%2FYeagerZhao%2Fdriftfolio-Web-Template%2Fblob%2Fmain%2Fdocs%2Fdeployment.md)
 
 ## Connect Notion
 
-Duplicate the whole template into your own workspace, or generate a full copy with `npm run template:notion -- --apply`. Run this locally with a writable connection and a new blank parent in `.env.local`. Use the newly printed child page URL for deployment. Keep Content, Journey, JourneyPhoto and About directly under one page. Grant a read-only internal connection access to that page. Keep your copy private.
+Use the top-right Duplicate button on the [driftfolio-cms preview](https://yeagerzhao.notion.site/driftfolio-cms) to copy the entire page into your own workspace. Check that JourneyPhoto links to the Journey database in your copy. Alternatively, generate a full copy with `npm run template:notion -- --apply`. Run this locally with a writable connection and a new blank parent in `.env.local`. Use the newly printed child page URL for deployment. Keep Content, Journey, JourneyPhoto and About directly under one page. Grant a read-only internal connection access to that page. Keep your copy private.
 
 Choose the Notion deployment link, create a Git repository and set these values in Vercel.
 
